@@ -1,1100 +1,1524 @@
 <!DOCTYPE html>
-<html lang="ru" class="dark">
+<html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HappConfig — Бесплатные рабочие VPN конфигурации для Happ</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Шрифт Inter и JetBrains Mono для ключей -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <!-- QRCode.js для честной генерации сканируемых QR-кодов на Canvas/SVG -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>FileForge Studio Ultra — Установка приложений на Android и ПК, PPTX↔PDF, DOCX↔PDF, ZIP</title>
+  <link id="dynamic-manifest" rel="manifest" href="" />
+  <style>
+    :root {
+      --bg-0: #090c12;
+      --bg-1: #111622;
+      --bg-2: #182032;
+      --bg-3: #0d121c;
+      --border: #253047;
+      --border-hi: #3b4d70;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #4f7cff;
+      --accent-2: #8b5cf6;
+      --green: #10b981;
+      --red: #ef4444;
+      --r-xl: 18px;
+      --r-lg: 14px;
+      --r-md: 10px;
+    }
 
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
-          colors: {
-            cyber: {
-              bg: '#07090f',
-              card: '#0d111c',
-              border: '#1c2336',
-              cyan: '#00f0ff',
-              purple: '#9d4edd',
-              emerald: '#10b981',
-            }
-          },
-          animation: {
-            'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-          }
-        }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      background: var(--bg-0);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      min-height: 100vh;
+      padding-bottom: 48px;
+      overflow-x: hidden;
+    }
+
+    .container { width: 100%; max-width: 1040px; margin: 0 auto; padding: 0 12px; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(9, 12, 18, 0.96);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 9px 0;
+    }
+
+    .topbar-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+
+    .brand { display: flex; align-items: center; gap: 9px; cursor: pointer; }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      overflow: hidden; background: #0d1322; border: 1px solid var(--border-hi);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .brand-title { font-size: 15px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand-sub { font-size: 10px; color: #34d399; font-weight: 700; }
+
+    .history-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      padding: 8px 12px; border-radius: var(--r-md);
+      border: 1px solid var(--border); background: var(--bg-2); color: var(--text);
+      font-family: inherit; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; text-decoration: none; user-select: none;
+      transition: transform 0.1s, border-color 0.15s, background 0.15s;
+    }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:hover:not(:disabled) { border-color: var(--border-hi); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); border-color: transparent; color: #fff; }
+    .btn-success { background: #059669; border-color: #10b981; color: #fff; }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; }
+    .btn-sm { padding: 6px 10px; font-size: 11.5px; border-radius: 8px; }
+    .btn-block { width: 100%; }
+
+    .pill {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+      background: rgba(255,255,255,0.2); font-size: 10.5px; font-weight: 800;
+    }
+
+    .cat-tabs {
+      display: flex; gap: 7px; overflow-x: auto; padding: 12px 0 8px;
+      border-bottom: 1px solid var(--border); scrollbar-width: none;
+    }
+    .cat-tabs::-webkit-scrollbar { display: none; }
+    .cat-tab {
+      white-space: nowrap; padding: 7px 13px; border-radius: 999px;
+      background: var(--bg-1); border: 1px solid var(--border);
+      color: var(--muted); font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+    .cat-tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    .cat-heading {
+      font-size: 14px; font-weight: 800; color: #e2e8f0;
+      margin: 18px 0 10px; display: flex; align-items: center; gap: 8px;
+    }
+
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px 6px;
+      width: 100%;
+    }
+    @media (min-width: 720px) {
+      .tools-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 14px 12px;
       }
     }
-  </script>
 
-  <style>
-    /* Кастомные стили для киберпанк-свечения и скроллбара */
-    body {
-      background-color: #07090f;
-      color: #e2e8f0;
-      background-image: 
-        radial-gradient(circle at 15% 15%, rgba(0, 240, 255, 0.06) 0%, transparent 40%),
-        radial-gradient(circle at 85% 25%, rgba(157, 78, 221, 0.07) 0%, transparent 45%);
-      min-height: 100vh;
+    .tile {
+      position: relative; display: flex; flex-direction: column; align-items: center;
+      text-align: center; gap: 6px; padding: 8px 3px; border-radius: var(--r-lg);
+      background: transparent; border: 1px solid transparent; color: var(--text);
+      cursor: pointer; min-width: 0;
     }
+    .tile:hover { background: rgba(255,255,255,0.04); border-color: var(--border); }
+    .tile:active { transform: scale(0.95); }
 
-    .cyber-grid {
-      background-size: 32px 32px;
-      background-image: 
-        linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+    .tile-ico {
+      width: 50px; height: 50px; border-radius: 15px;
+      background: var(--bg-2); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.28); flex-shrink: 0;
     }
-
-    .neon-glow-cyan {
-      box-shadow: 0 0 20px rgba(0, 240, 255, 0.15);
+    .tile-ico svg { width: 25px; height: 25px; }
+    .tile-tag {
+      position: absolute; top: 2px; right: 4px;
+      background: var(--red); color: #fff; font-size: 8.5px; font-weight: 800;
+      padding: 1px 5px; border-radius: 6px;
     }
-
-    .neon-border-hover:hover {
-      border-color: rgba(0, 240, 255, 0.45);
-      box-shadow: 0 8px 30px -6px rgba(0, 240, 255, 0.12);
-    }
-
-    /* Стилизация контейнера QR-кода */
-    #inline-qr img, #inline-qr canvas,
-    #modal-qr img, #modal-qr canvas {
-      border-radius: 10px;
-      margin: 0 auto;
+    .tile-tag.bi { background: #0284c7; }
+    .tile-name {
+      font-size: 11px; font-weight: 600; line-height: 1.25; color: #e2e8f0;
+      word-break: break-word;
     }
 
-    /* Плавный скроллбар */
-    ::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
+    .workspace { display: none; margin-top: 14px; }
+    .workspace.active { display: block; animation: fadeIn 0.16s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+
+    .ws-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: wrap; margin-bottom: 12px;
+      background: var(--bg-1); border: 1px solid var(--border);
+      border-radius: var(--r-lg); padding: 10px 12px;
     }
-    ::-webkit-scrollbar-track {
-      background: #07090f;
+    .ws-title { font-size: 15.5px; font-weight: 800; }
+
+    .card {
+      background: var(--bg-1); border: 1px solid var(--border);
+      border-radius: var(--r-xl); padding: 14px; margin-bottom: 12px;
     }
-    ::-webkit-scrollbar-thumb {
-      background: #1e293b;
-      border-radius: 4px;
+    .desc { font-size: 12.5px; color: var(--muted); margin-bottom: 12px; }
+
+    .dropzone {
+      border: 2px dashed #324263; border-radius: var(--r-lg);
+      background: var(--bg-3); padding: 16px 12px; text-align: center;
+      cursor: pointer; margin-bottom: 12px;
     }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #334155;
+    .dropzone:hover { border-color: var(--accent); background: rgba(79,124,255,0.07); }
+    .dz-t { font-size: 13.5px; font-weight: 700; margin-bottom: 4px; }
+    .dz-s { font-size: 11.5px; color: var(--muted); margin-bottom: 10px; }
+    .dz-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+
+    .g2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .g3 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 680px) {
+      .g2 { grid-template-columns: 1fr 1fr; }
+      .g3 { grid-template-columns: 1fr 1fr 1fr; }
     }
+
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 11.5px; font-weight: 700; color: var(--muted); display: flex; justify-content: space-between; }
+
+    .input, .select, .textarea {
+      width: 100%; background: var(--bg-3); border: 1px solid var(--border);
+      border-radius: var(--r-md); color: var(--text); font-family: inherit;
+      font-size: 13px; padding: 9px 11px; outline: none;
+    }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--accent); }
+    .textarea { min-height: 120px; resize: vertical; line-height: 1.45; }
+    .code-area { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; min-height: 220px; }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+
+    .row-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--bg-3); border: 1px solid var(--border);
+      border-radius: var(--r-md); padding: 9px 11px; margin-bottom: 7px;
+    }
+    .row-main { min-width: 0; flex: 1; }
+    .row-title { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .row-sub { font-size: 11px; color: var(--muted); }
+
+    .pages-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 10px; margin-top: 10px;
+    }
+    .page-box {
+      background: var(--bg-3); border: 1px solid var(--border);
+      border-radius: var(--r-md); padding: 8px; text-align: center;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .page-img { width: 100%; height: 140px; object-fit: contain; background: #06080d; border-radius: 6px; }
+
+    .banner {
+      background: rgba(79,124,255,0.12); border: 1px solid rgba(79,124,255,0.35);
+      border-radius: var(--r-md); padding: 10px 12px; font-size: 12px; color: #cbd5e1; margin-bottom: 10px;
+    }
+    .banner-green {
+      background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.4);
+      border-radius: var(--r-md); padding: 12px; font-size: 12.5px; color: #d1fae5; margin-bottom: 10px;
+    }
+
+    .html-studio-split { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 820px) {
+      .html-studio-split.mode-both { grid-template-columns: 1fr 1fr; }
+    }
+    .preview-shell {
+      background: #05070b; border: 1px solid var(--border); border-radius: var(--r-lg);
+      padding: 8px; display: flex; flex-direction: column; align-items: center;
+    }
+    .preview-frame {
+      width: 100%; height: 350px; border: none; border-radius: 8px;
+      background: #ffffff; transition: width 0.2s ease;
+    }
+    .preview-shell.fullscreen { position: fixed; inset: 0; z-index: 80; border-radius: 0; padding: 10px; }
+    .preview-shell.fullscreen .preview-frame { height: calc(100vh - 58px); }
+
+    .canvas-stage {
+      background: #06080d; border: 1px solid var(--border); border-radius: var(--r-md);
+      padding: 8px; display: flex; justify-content: center; overflow: auto;
+    }
+    .canvas-stage canvas { max-width: 100%; height: auto; border-radius: 4px; touch-action: none; }
+    #sig-canvas { width: 100%; height: 140px; background: #fff; border-radius: 8px; touch-action: none; cursor: crosshair; }
+
+    .modal {
+      display: none; position: fixed; inset: 0; z-index: 90;
+      background: rgba(5, 8, 14, 0.85); backdrop-filter: blur(6px);
+      align-items: center; justify-content: center; padding: 12px;
+    }
+    .modal.open { display: flex; }
+    .modal-box {
+      width: 100%; max-width: 540px; max-height: 86vh;
+      background: var(--bg-1); border: 1px solid var(--border);
+      border-radius: var(--r-xl); display: flex; flex-direction: column; overflow: hidden;
+    }
+    .modal-h, .modal-f { padding: 12px 15px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .modal-f { border-bottom: none; border-top: 1px solid var(--border); }
+    .modal-b { padding: 12px 15px; overflow-y: auto; flex: 1; }
+
+    .name-bar {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--bg-3); border: 1px solid var(--border);
+      border-radius: var(--r-md); padding: 6px 10px; margin-bottom: 10px;
+    }
+    .name-bar label { font-size: 11.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+    .name-bar input { flex: 1; background: transparent; border: none; color: var(--text); font-size: 13px; font-weight: 600; outline: none; min-width: 0; }
+
+    .toasts {
+      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+      z-index: 100; display: flex; flex-direction: column; gap: 6px; pointer-events: none;
+      max-width: calc(100vw - 24px);
+    }
+    .toast {
+      background: #1c2538; border: 1px solid var(--accent); color: #fff;
+      padding: 9px 15px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5); text-align: center;
+    }
+
+    .hidden { display: none !important; }
+    .mt2 { margin-top: 8px; }
+    .mt3 { margin-top: 12px; }
   </style>
 </head>
-<body class="cyber-grid antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+<body>
 
-  <!-- ==================== 1. ШАПКА САЙТА (HEADER) ==================== -->
-  <header class="sticky top-0 z-40 backdrop-blur-xl bg-[#07090f]/80 border-b border-slate-800/80">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
-      
-      <!-- Логотип и название -->
-      <div class="flex items-center gap-3">
-        <div class="relative flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-cyan-500/20 to-purple-600/20 border border-cyan-400/40 neon-glow-cyan">
-          <i data-lucide="shield-check" class="w-6 h-6 text-cyan-400"></i>
-          <span class="absolute -top-1 -right-1 flex h-3 w-3">
-            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-            <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
-          </span>
+  <!-- ШАПКА -->
+  <header class="topbar">
+    <div class="container topbar-row">
+      <div class="brand" onclick="goHome()">
+        <div class="brand-icon">
+          <svg viewBox="0 0 64 64" width="36" height="36" xmlns="http://www.w3.org/2000/svg">
+            <rect width="64" height="64" rx="14" fill="#0d1322"/>
+            <path d="M26 14l4 8-3 5 6-3 3 7 4-6 3 6c-3 5-15 5-19 0l2-17z" fill="#38bdf8"/>
+            <rect x="14" y="10" width="10" height="12" rx="2" fill="#f97316"/>
+            <rect x="38" y="8" width="11" height="13" rx="2" fill="#3b82f6"/>
+            <rect x="42" y="24" width="10" height="10" rx="2" fill="#10b981"/>
+            <path d="M12 36h40l-4 8H20l-4 10h32v6H14l4-16-6-8z" fill="#7c3aed" stroke="#38bdf8" stroke-width="2"/>
+          </svg>
         </div>
         <div>
-          <div class="flex items-center gap-2">
-            <span class="text-lg sm:text-xl font-extrabold tracking-tight bg-gradient-to-r from-white via-cyan-100 to-cyan-400 bg-clip-text text-transparent">
-              HappConfig
-            </span>
-            <span class="hidden xs:inline-block text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-300 border border-cyan-500/30">
-              v2.6 Hub
-            </span>
-          </div>
-          <!-- Статус обновления базы -->
-          <div class="flex items-center gap-1.5 text-xs text-slate-400">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-            <span>Обновлено сегодня • <span class="text-emerald-400 font-medium">Онлайн</span></span>
-          </div>
+          <div class="brand-title">FileForge Ultra</div>
+          <div class="brand-sub">Установка на Android/ПК • APK Сборка • PPTX↔PDF • ZIP</div>
         </div>
       </div>
 
-      <!-- Кнопки действий в шапке -->
-      <div class="flex items-center gap-2 sm:gap-3">
-        <button onclick="openAddModal()" 
-          class="inline-flex items-center gap-2 px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-purple-600/20 hover:bg-purple-600/30 text-purple-200 border border-purple-500/40 transition-all active:scale-95">
-          <i data-lucide="plus-circle" class="w-4 h-4 text-purple-400"></i>
-          <span class="hidden sm:inline">Выложить конфиг</span>
-          <span class="sm:hidden">Добавить</span>
+      <div class="history-bar">
+        <button type="button" class="btn btn-sm" id="btn-undo-global" onclick="undoAction()" disabled>↩ Назад</button>
+        <button type="button" class="btn btn-sm" id="btn-redo-global" onclick="redoAction()" disabled>↪ Вперёд</button>
+        <button type="button" class="btn btn-sm btn-primary" onclick="openTool('html2apk')">📲 Приложение Android/ПК</button>
+        <button type="button" class="btn btn-sm" onclick="openTool('anyzip')">📦 В ZIP</button>
+        <button type="button" class="btn btn-sm hidden" id="btn-home-top" onclick="goHome()">☰ Меню</button>
+        <button type="button" class="btn btn-success btn-sm" onclick="openDownloads()">
+          <span>📥 Файлы</span>
+          <span class="pill" id="dl-badge">0</span>
         </button>
-
-        <a href="#guide-section" 
-          class="inline-flex items-center gap-2 px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800/80 hover:bg-slate-800 text-slate-200 border border-slate-700/80 transition-all active:scale-95">
-          <i data-lucide="book-open" class="w-4 h-4 text-cyan-400"></i>
-          <span class="hidden md:inline">Как подключить в Happ</span>
-          <span class="md:hidden">Инструкция</span>
-        </a>
       </div>
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-8 sm:space-y-10">
+  <main class="container">
 
-    <!-- ==================== 2. БЛОК "УНИВЕРСАЛЬНАЯ АВТОПОДПИСКА" ==================== -->
-    <section class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0d1220] via-[#0b101b] to-[#120d22] border border-cyan-500/30 p-5 sm:p-8 neon-glow-cyan">
-      <!-- Декоративный блик -->
-      <div class="pointer-events-none absolute -right-20 -top-20 w-72 h-72 rounded-full bg-cyan-500/10 blur-3xl"></div>
-      <div class="pointer-events-none absolute -left-20 -bottom-20 w-72 h-72 rounded-full bg-purple-600/10 blur-3xl"></div>
-
-      <div class="relative grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
-        
-        <!-- Левая колонка: Описание, ссылка и кнопки -->
-        <div class="lg:col-span-8 space-y-4">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-medium">
-            <i data-lucide="rss" class="w-3.5 h-3.5"></i>
-            <span>Автообновляемый пул серверов • VLESS / Reality / Trojan / SS</span>
-          </div>
-
-          <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white tracking-tight leading-tight">
-            Универсальная автоподписка для <span class="text-cyan-400">Happ</span>
-          </h1>
-
-          <p class="text-sm sm:text-base text-slate-300 max-w-2xl leading-relaxed">
-            Добавьте одну ссылку подписки в приложение <strong>Happ</strong> — все рабочие бесплатные серверы из базы ниже будут автоматически загружаться и обновляться в один клик.
-          </p>
-
-          <!-- Поле с URL подписки -->
-          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pt-1">
-            <div class="relative flex-1 flex items-center bg-[#06080e] border border-slate-700/90 rounded-xl px-3.5 py-3">
-              <i data-lucide="link" class="w-4 h-4 text-cyan-400 shrink-0 mr-2.5"></i>
-              <input id="sub-url-input" type="text" readonly 
-                value="https://sub.happconfig.net/api/v1/free-pool?client=happ&format=auto"
-                class="w-full bg-transparent font-mono text-xs sm:text-sm text-cyan-100 focus:outline-none select-all" />
-            </div>
-
-            <div class="flex flex-wrap sm:flex-nowrap gap-2.5">
-              <button onclick="copySubscription()" 
-                class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-semibold text-sm bg-slate-800 hover:bg-slate-700 text-white border border-slate-600/80 transition-all active:scale-95">
-                <i data-lucide="copy" class="w-4 h-4 text-cyan-400"></i>
-                <span>Скопировать</span>
-              </button>
-
-              <a id="happ-sub-deeplink" href="happ://add/https://sub.happconfig.net/api/v1/free-pool?client=happ&format=auto"
-                onclick="handleDeepLinkClick(event, 'Подписка передана в приложение Happ!')"
-                class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-bold text-sm bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 shadow-lg shadow-cyan-500/20 transition-all active:scale-95">
-                <i data-lucide="zap" class="w-4 h-4 fill-slate-950"></i>
-                <span>Добавить в Happ</span>
-              </a>
-            </div>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-400 pt-1">
-            <span class="inline-flex items-center gap-1.5">
-              <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-400"></i> Поддержка iOS, Android, Windows, macOS
-            </span>
-            <span class="inline-flex items-center gap-1.5">
-              <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-cyan-400"></i> Автообновление каждые 30 мин
-            </span>
-          </div>
-        </div>
-
-        <!-- Правая колонка: Встроенный QR-код автоподписки -->
-        <div class="lg:col-span-4 flex flex-col items-center justify-center bg-[#070a12]/90 border border-slate-800 rounded-2xl p-5 text-center">
-          <div class="bg-white p-2.5 rounded-xl shadow-inner mb-3">
-            <div id="inline-qr" class="w-[144px] h-[144px] flex items-center justify-center"></div>
-          </div>
-          <span class="text-xs font-semibold text-white">QR-код подписки Happ</span>
-          <span class="text-[11px] text-slate-400 mt-0.5">Откройте Happ → «+» → Сканировать QR</span>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- ==================== 3. ФИЛЬТРЫ, ПОИСК И ПРОВЕРКА ПИНГА ==================== -->
-    <section class="space-y-4">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h2 class="text-xl sm:text-2xl font-bold text-white flex items-center gap-2.5">
-            <i data-lucide="server" class="w-5 h-5 text-cyan-400"></i>
-            <span>Бесплатные конфигурации сообщества</span>
-            <span id="configs-count-badge" class="text-xs font-mono px-2.5 py-0.5 rounded-full bg-slate-800 text-cyan-300 border border-slate-700">
-              10
-            </span>
-          </h2>
-          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
-            Проверенные ключи, которыми делятся пользователи и автоматические краулеры
-          </p>
-        </div>
-
-        <!-- Кнопка проверки пинга всех серверов -->
-        <button id="ping-all-btn" onclick="pingAllServers()" 
-          class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 transition-all active:scale-95 self-start md:self-auto">
-          <i id="ping-btn-icon" data-lucide="activity" class="w-4 h-4 text-emerald-400"></i>
-          <span id="ping-btn-text">Проверить пинг всех серверов</span>
-        </button>
+    <!-- ГЛАВНЫЙ ЭКРАН -->
+    <div id="home-view">
+      <div class="cat-tabs">
+        <button type="button" class="cat-tab active" onclick="filterCat('all', this)">Все (23)</button>
+        <button type="button" class="cat-tab" onclick="filterCat('web', this)">Установка на Android/ПК и APK</button>
+        <button type="button" class="cat-tab" onclick="filterCat('pdf', this)">PDF, PPTX и Word</button>
+        <button type="button" class="cat-tab" onclick="filterCat('img', this)">Сканер и Фото</button>
+        <button type="button" class="cat-tab" onclick="filterCat('ai', this)">Текст, QR и Видео</button>
       </div>
 
-      <!-- Панель фильтров -->
-      <div class="rounded-2xl bg-[#0d111c] border border-slate-800/90 p-4 space-y-4">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
-          
-          <!-- Фильтр по странам -->
-          <div class="lg:col-span-7 space-y-1.5">
-            <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-              <i data-lucide="globe" class="w-3.5 h-3.5 text-cyan-400"></i> Локация / Страна
-            </label>
-            <div id="country-filters" class="flex flex-wrap gap-1.5">
-              <!-- Генерируется через JS -->
-            </div>
-          </div>
+      <div class="cat-block" data-cat="web">
+        <div class="cat-heading">📲 Создание и установка приложений на Android и ПК</div>
+        <div class="tools-grid">
+          <button type="button" class="tile" onclick="openTool('html2apk')">
+            <span class="tile-tag">Работает</span>
+            <div class="tile-ico"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="4" fill="#10b981"/><path d="M8 11h8v5a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-5zM9.5 8l1.2 1.8M14.5 8l-1.2 1.8" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><circle cx="10.2" cy="13.5" r="0.8" fill="#fff"/><circle cx="13.8" cy="13.5" r="0.8" fill="#fff"/></svg></div>
+            <span class="tile-name">Текст / Word / HTML → Приложение Android и ПК</span>
+          </button>
 
-          <!-- Фильтр по протоколам -->
-          <div class="lg:col-span-5 space-y-1.5">
-            <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-              <i data-lucide="cpu" class="w-3.5 h-3.5 text-purple-400"></i> Протокол
-            </label>
-            <div id="protocol-filters" class="flex flex-wrap gap-1.5">
-              <!-- Генерируется через JS -->
-            </div>
-          </div>
-        </div>
+          <button type="button" class="tile" onclick="openTool('htmlstudio')">
+            <span class="tile-tag">Live</span>
+            <div class="tile-ico"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="4" fill="#6366f1"/><path d="M9 9l-3 3 3 3M15 9l3 3-3 3M13 8l-2 8" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></div>
+            <span class="tile-name">HTML-студия и превью сайта</span>
+          </button>
 
-        <!-- Строка поиска по городу/заметке -->
-        <div class="relative">
-          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-          <input id="search-input" type="text" oninput="renderConfigs()"
-            placeholder="Поиск по городу, тегу (например: Reality, Vision, Амстердам, Токио)..."
-            class="w-full bg-[#07090f] border border-slate-800 focus:border-cyan-500/60 rounded-xl pl-10 pr-4 py-2.5 text-xs sm:text-sm text-slate-200 placeholder-slate-500 focus:outline-none transition-colors" />
-        </div>
-      </div>
-    </section>
+          <button type="button" class="tile" onclick="openTool('anyzip')">
+            <span class="tile-tag bi">1:1</span>
+            <div class="tile-ico"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="4" fill="#f59e0b"/><path d="M10 6h4v2h-4V6zm0 3h4v2h-4V9zm0 3h4v5a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-5z" fill="#fff"/></svg></div>
+            <span class="tile-name">Любые файлы ↔ ZIP / RAR (1-в-1)</span>
+          </button>
 
-    <!-- ==================== 4. СПИСОК КАРТОЧЕК КОНФИГУРАЦИЙ ==================== -->
-    <section>
-      <div id="configs-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
-        <!-- Карточки серверов рендерятся через JS -->
-      </div>
+          <button type="button" class="tile" onclick="openTool('apkzip')">
+            <span class="tile-tag bi">↔</span>
+            <div class="tile-ico"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="4" fill="#059669"/><path d="M7 9h10v7a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9zm3-3h4v3h-4V6z" stroke="#fff" stroke-width="1.8"/></svg></div>
+            <span class="tile-name">APK / XAPK ↔ ZIP Распаковщик</span>
+          </button>
 
-      <!-- Пустое состояние, если по фильтру ничего не найдено -->
-      <div id="empty-state" class="hidden rounded-2xl bg-[#0d111c] border border-slate-800 p-10 text-center space-y-3">
-        <div class="w-12 h-12 rounded-full bg-slate-800/80 flex items-center justify-center mx-auto text-slate-400">
-          <i data-lucide="search-x" class="w-6 h-6"></i>
-        </div>
-        <h3 class="text-base font-semibold text-white">Конфигурации не найдены</h3>
-        <p class="text-xs sm:text-sm text-slate-400 max-w-md mx-auto">
-          Попробуйте сбросить фильтры стран или протоколов, либо добавьте свой рабочий ключ в общую базу.
-        </p>
-        <button onclick="resetFilters()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/25 transition">
-          Сбросить фильтры
-        </button>
-      </div>
-    </section>
-
-    <!-- ==================== 6. ПОШАГОВАЯ ИНСТРУКЦИЯ ДЛЯ HAPP ==================== -->
-    <section id="guide-section" class="scroll-mt-24 rounded-2xl bg-[#0d111c] border border-slate-800/90 p-5 sm:p-8 space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
-        <div>
-          <h2 class="text-xl sm:text-2xl font-bold text-white flex items-center gap-2.5">
-            <i data-lucide="smartphone" class="w-5 h-5 text-cyan-400"></i>
-            <span>Как подключить конфигурацию в Happ за 1 минуту</span>
-          </h2>
-          <p class="text-xs sm:text-sm text-slate-400 mt-1">
-            Happ — быстрый и современный прокси-клиент с поддержкой Xray / VLESS Reality и автоподписок
-          </p>
-        </div>
-        <div class="flex flex-wrap gap-2 text-xs">
-          <a href="https://apps.apple.com" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">App Store</a>
-          <a href="https://play.google.com" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">Google Play</a>
-          <a href="https://github.com/Happ-proxy" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">GitHub (Desktop/APK)</a>
+          <button type="button" class="tile" onclick="openTool('dataconv')">
+            <span class="tile-tag bi">↔</span>
+            <div class="tile-ico"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="4" fill="#0284c7"/><path d="M7 8h10M7 12h10M7 16h6" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></div>
+            <span class="tile-name">JSON ↔ CSV ↔ Base64</span>
+          </button>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-        <!-- Шаг 1 -->
-        <div class="relative rounded-xl bg-[#080b12] border border-slate-800/90 p-5 space-y-3">
-          <div class="flex items-center justify-between">
-            <span class="w-8 h-8 rounded-lg bg-cyan-500/15 border border-cyan-500/30 text-cyan-400 font-bold text-sm flex items-center justify-center">1</span>
-            <i data-lucide="download" class="w-5 h-5 text-slate-500"></i>
-          </div>
-          <h3 class="text-base font-bold text-white">Установите приложение Happ</h3>
-          <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
-            Скачайте официальный клиент <strong>Happ — Proxy Utility</strong> из App Store (iOS/macOS), Google Play или релизов на GitHub для Windows и Android.
-          </p>
-        </div>
+      <div class="cat-block" data-cat="pdf">
+        <div class="cat-heading">📄 Документы и презентации (1-в-1 туда и обратно)</div>
+        <div class="tools-grid">
+          <button type="button" class="tile" onclick="openTool('pdfppt')">
+            <span class="tile-tag bi">1:1</span>
+            <div class="tile-ico"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="11" height="13" rx="2.5" fill="#f97316"/><text x="8.5" y="12.5" text-anchor="middle" fill="#fff" font-size="7" font-weight="bold">P</text><rect x="10" y="7" width="11" height="13" rx="2.5" fill="#ef4444"/><text x="15.5" y="15.5" text-anchor="middle" fill="#fff" font-size="5.5" font-weight="bold">PDF</text></svg></div>
+            <span class="tile-name">PPTX ↔ PDF (Дизайн 1-в-1)</span>
+          </button>
 
-        <!-- Шаг 2 -->
-        <div class="relative rounded-xl bg-[#080b12] border border-slate-800/90 p-5 space-y-3">
-          <div class="flex items-center justify-between">
-            <span class="w-8 h-8 rounded-lg bg-purple-500/15 border border-purple-500/30 text-purple-400 font-bold text-sm flex items-center justify-center">2</span>
-            <i data-lucide="clipboard-copy" class="w-5 h-5 text-slate-500"></i>
-          </div>
-          <h3 class="text-base font-bold text-white">Скопируйте ключ или подписку</h3>
-          <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
-            Выберите понравившийся сервер выше и нажмите <strong>«Скопировать ключ»</strong>, либо скопируйте ссылку универсальной автоподписки в шапке сайта.
-          </p>
-        </div>
+          <button type="button" class="tile" onclick="openTool('pdfword')">
+            <span class="tile-tag bi">↔</span>
+            <div class="tile-ico"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="11" height="13" rx="2.5" fill="#ef4444"/><rect x="10" y="7" width="11" height="13" rx="2.5" fill="#2563eb"/><text x="15.5" y="16" text-anchor="middle" fill="#fff" font-size="8" font-weight="bold">W</text></svg></div>
+            <span class="tile-name">Word (.docx) ↔ PDF</span>
+          </button>
 
-        <!-- Шаг 3 -->
-        <div class="relative rounded-xl bg-[#080b12] border border-slate-800/90 p-5 space-y-3">
-          <div class="flex items-center justify-between">
-            <span class="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-bold text-sm flex items-center justify-center">3</span>
-            <i data-lucide="qr-code" class="w-5 h-5 text-slate-500"></i>
-          </div>
-          <h3 class="text-base font-bold text-white">Импортируйте и включите VPN</h3>
-          <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
-            Откройте Happ, нажмите <strong>«+»</strong> в правом верхнем углу → <strong>«Вставить из буфера»</strong> (или отсканируйте QR-код с экрана) и нажмите большую кнопку включения.
-          </p>
+          <button type="button" class="tile" onclick="openTool('pdfimg')">
+            <span class="tile-tag bi">↔</span>
+            <div class="tile-ico"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="11" height="13" rx="2.5" fill="#ef4444"/><rect x="10" y="7" width="11" height="13" rx="2.5" fill="#06b6d4"/><circle cx="13.5" cy="11" r="1.4" fill="#fff"/><path d="M11 18l3-3.5 2 2 2-2 2 3.5H11z" fill="#fff"/></svg></div>
+            <span class="tile-name">PDF ↔ Изображения</span>
+          </button>
+
+          <button type="button" class="tile" onclick="openTool('pdfstudio')">
+            <div class="tile-ico"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="3" width="15" height="18" rx="3" fill="#ef4444"/><path d="M8 9h7M8 13h5" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M14 17l4-4 2 2-4 4h-2v-2z" fill="#fde047"/></svg></div>
+            <span class="tile-name">Редактирование и создание PDF</span>
+          </button>
+
+          <button type="button" class="tile" onclick="openTool('pdfannot')">
+            <div class="tile-ico"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="4" fill="#7c3aed"/><path d="M7 15c2-3 3-3 4 0s3 1 5-2" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></div>
+            <span class="tile-name">Аннотация и подпись PDF</span>
+          </button>
+
+          <button type="button" class="tile" onclick="openTool('pdfmerge')">
+            <div class="tile-ico"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="4" fill="#ea580c"/><path d="M8 8l3 3M16 16l-3-3M11 8v3H8M13 16v-3h3" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></div>
+            <span class="tile-name">Слияние и разделение PDF</span>
+          </button>
+
+          <button type="button" class="tile" onclick="openTool('pdfmanage')">
+            <div class="tile-ico"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="4" fill="#10b981"/><path d="M9 10h6M9 14h6M12 6v3M12 18v-3" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></div>
+            <span class="tile-name">Страницы и сжатие PDF</span>
+          </button>
         </div>
       </div>
-    </section>
-  </main>
 
-  <!-- Футер -->
-  <footer class="border-t border-slate-800/80 mt-12 py-6 text-center text-xs text-slate-500">
-    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
-      <span>© 2026 HappConfig Hub — Открытый агрегатор конфигураций для клиента Happ.</span>
-      <span>Публичные узлы предоставляются сообществом в ознакомительных целях.</span>
-    </div>
-  </footer>
+      <div class="cat-block" data-cat="img">
+        <div class="cat-heading">📷 Сканер и студия изображений</div>
+        <div class="tools-grid">
+          <button type="button" class="tile" onclick="openTool('textimg2png')">
+            <span class="tile-tag">Новое</span>
+            <div class="tile-ico"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="4" fill="#3b82f6"/><path d="M7 9h10M12 9v7" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="16.5" cy="15.5" r="2.5" fill="#34d399"/></svg></div>
+            <span class="tile-name">Изображение / Текст → PNG</span>
+          </button>
 
-  <!-- ==================== МОДАЛЬНОЕ ОКНО: QR-КОД КОНФИГУРАЦИИ ==================== -->
-  <div id="qr-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-    <div class="relative w-full max-w-sm rounded-2xl bg-[#0d111c] border border-cyan-500/40 p-6 text-center space-y-4 shadow-2xl">
-      <button onclick="closeQrModal()" class="absolute right-4 top-4 p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
-        <i data-lucide="x" class="w-5 h-5"></i>
-      </button>
+          <button type="button" class="tile" onclick="openTool('imgslides')">
+            <span class="tile-tag bi">1:1</span>
+            <div class="tile-ico"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="12" height="12" rx="2.5" fill="#f97316"/><rect x="9" y="8" width="12" height="11" rx="2.5" fill="#ea580c"/><text x="15" y="16" text-anchor="middle" fill="#fff" font-size="8" font-weight="bold">P</text></svg></div>
+            <span class="tile-name">Изображения → Слайды (.pptx)</span>
+          </button>
 
-      <div class="space-y-1">
-        <span id="qr-modal-badge" class="inline-block text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
-          VLESS Reality
-        </span>
-        <h3 id="qr-modal-title" class="text-lg font-bold text-white">🇳🇱 Нидерланды • Амстердам</h3>
+          <button type="button" class="tile" onclick="openTool('scanner')">
+            <div class="tile-ico"><svg viewBox="0 0 24 24" fill="none"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2" stroke="#10b981" stroke-width="2" stroke-linecap="round"/><line x1="6" y1="12" x2="18" y2="12" stroke="#34d399" stroke-width="2"/></svg></div>
+            <span class="tile-name">Сканнер в PDF</span>
+          </button>
+
+          <button type="button" class="tile" onclick="openTool('idphoto')">
+            <div class="tile-ico"><svg viewBox="0 0 24 24" fill="none"><rect x="5" y="3" width="14" height="18" rx="3" fill="#ef4444"/><circle cx="12" cy="10" r="3" fill="#fff"/><path d="M7.5 18c1-2.5 8-2.5 9 0" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></div>
+            <span class="tile-name">Фото на удостоверение</span>
+          </button>
+
+          <button type="button" class="tile" onclick="openTool('longimg')">
+            <div class="tile-ico"><svg viewBox="0 0 24 24" fill="none"><rect x="6" y="3" width="12" height="18" rx="2.5" fill="#2563eb"/><path d="M9 10l2.5-3 2 2.5 1.5-1.5 2 3H9z" fill="#fff"/><line x1="6" y1="13" x2="18" y2="13" stroke="#93c5fd" stroke-dasharray="2 2"/></svg></div>
+            <span class="tile-name">Длинное изображение</span>
+          </button>
+
+          <button type="button" class="tile" onclick="openTool('splitimg')">
+            <div class="tile-ico"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="3" fill="#0284c7"/><line x1="4" y1="12" x2="20" y2="12" stroke="#fff" stroke-width="1.8"/><line x1="12" y1="4" x2="12" y2="20" stroke="#fff" stroke-width="1.8"/></svg></div>
+            <span class="tile-name">Изображения по страницам</span>
+          </button>
+
+          <button type="button" class="tile" onclick="openTool('imgopt')">
+            <div class="tile-ico"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="4" fill="#0d9488"/><path d="M8 7h8l-3 5 3 5H8l3-5-3-5z" stroke="#fff" stroke-width="1.8"/></svg></div>
+            <span class="tile-name">Сжатие и формат фото</span>
+          </button>
+
+          <button type="button" class="tile" onclick="openTool('watermark')">
+            <div class="tile-ico"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="4" fill="#6d28d9"/><path d="M12 7c2.5 3.2 4 5 4 6.8a4 4 0 0 1-8 0c0-1.8 1.5-3.6 4-6.8z" fill="#ddd6fe"/></svg></div>
+            <span class="tile-name">Добавить водяной знак</span>
+          </button>
+        </div>
       </div>
 
-      <div class="bg-white p-3.5 rounded-2xl inline-block mx-auto shadow-lg">
-        <div id="modal-qr" class="w-[210px] h-[210px] flex items-center justify-center"></div>
-      </div>
+      <div class="cat-block" data-cat="ai">
+        <div class="cat-heading">✨ Текст, QR-коды, OCR и Видео</div>
+        <div class="tools-grid">
+          <button type="button" class="tile" onclick="openTool('qrcode')">
+            <div class="tile-ico"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/><rect x="7" y="7" width="4" height="4" fill="#38bdf8"/><rect x="13" y="7" width="4" height="4" fill="#38bdf8"/><rect x="7" y="13" width="4" height="4" fill="#38bdf8"/><rect x="13" y="13" width="2" height="2" fill="#fff"/><rect x="15" y="15" width="2" height="2" fill="#fff"/></svg></div>
+            <span class="tile-name">Генератор QR-кодов</span>
+          </button>
 
-      <p class="text-xs text-slate-400">
-        Наведите камеру в приложении <strong>Happ</strong> («+» → «Сканировать QR-код»)
-      </p>
+          <button type="button" class="tile" onclick="openTool('vidframes')">
+            <div class="tile-ico"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="4" fill="#e11d48"/><polygon points="10,8 16,12 10,16" fill="#fff"/></svg></div>
+            <span class="tile-name">Видео → Кадры / PPTX / ZIP</span>
+          </button>
 
-      <div class="flex gap-2 pt-1">
-        <button id="qr-modal-copy-btn" class="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 transition">
-          <i data-lucide="copy" class="w-4 h-4 text-cyan-400"></i>
-          <span>Скопировать ключ</span>
-        </button>
-        <button onclick="closeQrModal()" class="py-2.5 px-4 rounded-xl text-xs font-semibold bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition">
-          Готово
-        </button>
+          <button type="button" class="tile" onclick="openTool('ocr')">
+            <div class="tile-ico"><svg viewBox="0 0 24 24" fill="none"><path d="M5 8V6a1 1 0 0 1 1-1h2M16 5h2a1 1 0 0 1 1 1v2M19 16v2a1 1 0 0 1-1 1h-2M8 19H6a1 1 0 0 1-1-1v-2" stroke="#c084fc" stroke-width="2" stroke-linecap="round"/><text x="12" y="15" text-anchor="middle" fill="#fff" font-size="9" font-weight="bold">T</text></svg></div>
+            <span class="tile-name">Извлечь текст (OCR)</span>
+          </button>
+
+          <button type="button" class="tile" onclick="openTool('translate')">
+            <span class="tile-tag bi">↔</span>
+            <div class="tile-ico"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="10" height="11" rx="2.5" fill="#8b5cf6"/><text x="9" y="12" text-anchor="middle" fill="#fff" font-size="8" font-weight="bold">A</text><rect x="10" y="9" width="10" height="11" rx="2.5" fill="#6366f1"/><text x="15" y="17" text-anchor="middle" fill="#fff" font-size="7" font-weight="bold">文</text></svg></div>
+            <span class="tile-name">AI-перевод текста</span>
+          </button>
+        </div>
       </div>
     </div>
-  </div>
 
-  <!-- ==================== 5. МОДАЛЬНОЕ ОКНО: ВЫЛОЖИТЬ КОНФИГ ==================== -->
-  <div id="add-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-    <div class="relative w-full max-w-lg rounded-2xl bg-[#0d111c] border border-purple-500/40 p-6 space-y-5 shadow-2xl">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-400">
-            <i data-lucide="share-2" class="w-5 h-5"></i>
-          </div>
-          <div>
-            <h3 class="text-base sm:text-lg font-bold text-white">Выложить рабочий конфиг</h3>
-            <p class="text-xs text-slate-400">Ключ сразу появится в общем списке (сохраняется локально)</p>
-          </div>
+    <!-- =================================================================
+         1. СОЗДАНИЕ И УСТАНОВКА НАСТОЯЩЕГО ПРИЛОЖЕНИЯ НА ANDROID И ПК
+         ================================================================= -->
+    <section id="ws-html2apk" class="workspace">
+      <div class="ws-head">
+        <div class="ws-title">📲 Установка приложения на Android / ПК и сборка APK</div>
+        <div class="history-bar">
+          <button type="button" class="btn btn-sm" onclick="undoAction()">↩ Назад</button>
+          <button type="button" class="btn btn-sm" onclick="redoAction()">↪ Вперёд</button>
+          <button type="button" class="btn btn-sm" onclick="goHome()">✕</button>
         </div>
-        <button onclick="closeAddModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
       </div>
 
-      <form id="add-config-form" onsubmit="submitNewConfig(event)" class="space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-medium text-slate-300 mb-1.5">Страна локации</label>
-            <select id="new-country" required
-              class="w-full bg-[#07090f] border border-slate-700 focus:border-purple-500 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none">
-              <option value="Нидерланды">🇳🇱 Нидерланды</option>
-              <option value="Германия">🇩🇪 Германия</option>
-              <option value="США">🇺🇸 США</option>
-              <option value="Финляндия">🇫🇮 Финляндия</option>
-              <option value="Япония">🇯🇵 Япония</option>
-              <option value="Турция">🇹🇷 Турция</option>
+      <div class="card">
+        <div class="banner-green">
+          <strong>✅ Почему обычный файл .apk из браузера выдаёт «Не удалось обработать пакет»?</strong><br>
+          Android требует бинарной компиляции Java-кода (<code>aapt2 + d8 + apksigner</code>). Чтобы у вас прямо сейчас появилось <strong>настоящее работающее приложение с иконкой на экране</strong> без ошибок:
+          <br>1. Нажмите <strong>«📲 Установить как приложение прямо сейчас (WebAPK)»</strong> — браузер Android или ПК сам установит полноценное приложение в систему с вашей иконкой и офлайн-работой.
+          <br>2. Или скачайте <strong>«🤖 Проект + автосборка настоящего .APK (GitHub Actions)»</strong> — загрузите этот ZIP в репозиторий GitHub, и серверы Android SDK автоматически скомпилируют и подпишут настоящий <code>app-debug.apk</code>!
+        </div>
+
+        <input type="file" id="f-h2a-doc" accept=".docx,.html,.htm,.txt,.md,.xml" class="hidden" onchange="h2aLoadAnyDoc(this.files[0])" />
+        <input type="file" id="f-h2a-icon" accept="image/*" class="hidden" onchange="h2aLoadIcon(this.files[0])" />
+
+        <div class="dropzone" onclick="document.getElementById('f-h2a-doc').click()">
+          <div class="dz-t">Загрузите Word (.docx), HTML, TXT или вставьте код/текст ниже</div>
+          <div class="dz-s">Извлекает HTML и текст даже из документов Microsoft Word (.docx)</div>
+          <div class="dz-btns" onclick="event.stopPropagation()">
+            <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('f-h2a-doc').click()">📘 Загрузить Word (.docx) / HTML</button>
+            <button type="button" class="btn btn-sm" onclick="h2aPasteClipboard()">📋 Вставить из буфера</button>
+            <button type="button" class="btn btn-sm" onclick="h2aImportFromStudio()">🌐 Из HTML-студии</button>
+            <button type="button" class="btn btn-sm" onclick="document.getElementById('f-h2a-icon').click()">🖼️ Выбрать иконку</button>
+          </div>
+        </div>
+
+        <div class="g3">
+          <div class="field">
+            <label>Название приложения</label>
+            <input type="text" id="h2a-appname" class="input" value="My Universal App" oninput="h2aRenderPreview()" />
+          </div>
+          <div class="field">
+            <label>Package ID (Android / ПК)</label>
+            <input type="text" id="h2a-pkg" class="input" value="com.fileforge.universalapp" />
+          </div>
+          <div class="field">
+            <label>Иконка приложения</label>
+            <div style="display:flex;align-items:center;gap:10px;background:var(--bg-3);padding:5px 10px;border-radius:10px;border:1px solid var(--border);">
+              <canvas id="h2a-icon-canvas" width="128" height="128" style="width:38px;height:38px;border-radius:9px;"></canvas>
+              <span style="font-size:11.5px;color:#cbd5e1;">128×128 PNG</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="g2 mt2">
+          <div class="field">
+            <label>Режим обработки ввода</label>
+            <select id="h2a-inputmode" class="select" onchange="h2aUpdateLivePreview()">
+              <option value="auto">Авто (HTML-код или приложение из текста)</option>
+              <option value="html">Строго как HTML / CSS / JS код</option>
+              <option value="text">Оформить как приложение-книгу из текста</option>
             </select>
           </div>
-
-          <div>
-            <label class="block text-xs font-medium text-slate-300 mb-1.5">Город / Заметка</label>
-            <input id="new-city" type="text" required placeholder="Например: Амстердам #4"
-              class="w-full bg-[#07090f] border border-slate-700 focus:border-purple-500 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none" />
+          <div class="field">
+            <label>Тема оформления</label>
+            <select id="h2a-theme" class="select" onchange="h2aUpdateLivePreview()">
+              <option value="dark">Тёмная тема</option>
+              <option value="light">Светлая тема</option>
+            </select>
           </div>
         </div>
 
-        <div>
-          <label class="block text-xs font-medium text-slate-300 mb-1.5">
-            Строка конфигурации (vless://, vmess://, trojan://, ss://)
-          </label>
-          <textarea id="new-uri" rows="4" required
-            placeholder="vless://uuid@example.com:443?encryption=none&flow=xtls-rprx-vision&security=reality&sni=www.microsoft.com&fp=chrome&pbk=...#HappFree"
-            class="w-full bg-[#07090f] border border-slate-700 focus:border-purple-500 rounded-xl p-3 font-mono text-xs text-cyan-100 placeholder-slate-600 focus:outline-none"></textarea>
-          <p id="add-error-msg" class="hidden text-xs text-rose-400 mt-1.5">
-            Ошибка: ключ должен начинаться с vless://, vmess://, trojan:// или ss://
-          </p>
+        <div class="g2 mt2">
+          <div class="field">
+            <label>HTML-код или обычный текст</label>
+            <textarea id="h2a-code" class="textarea code-area" style="min-height:220px;" oninput="h2aOnCodeInput()"></textarea>
+          </div>
+          <div class="field">
+            <label>Рабочий предпросмотр приложения</label>
+            <iframe id="h2a-preview-frame" style="width:100%;height:220px;border:1px solid var(--border);border-radius:10px;background:#fff;" sandbox="allow-scripts"></iframe>
+          </div>
         </div>
 
-        <div class="flex items-center justify-end gap-2.5 pt-2">
-          <button type="button" onclick="closeAddModal()"
-            class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
-            Отмена
-          </button>
-          <button type="submit"
-            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-purple-600 to-cyan-500 hover:from-purple-500 hover:to-cyan-400 text-white shadow-lg transition active:scale-95">
-            <i data-lucide="check" class="w-4 h-4"></i>
-            <span>Опубликовать ключ</span>
-          </button>
+        <div class="toolbar">
+          <button type="button" class="btn btn-success" onclick="h2aInstallRealWebApk()">📲 Установить как приложение прямо сейчас (Android / ПК)</button>
+          <button type="button" class="btn btn-primary" onclick="h2aBuildRealAndroidGradleZip()">🤖 Скачать проект для сборки настоящего .APK (Android Studio / GitHub)</button>
+          <button type="button" class="btn" onclick="h2aBuildPackage('pc-hta')">🖥️ Запускаемый файл для ПК (Windows .HTA)</button>
+          <button type="button" class="btn" onclick="h2aBuildPackage('standalone-html')">🌐 Автономное приложение (.HTML)</button>
         </div>
-      </form>
+
+        <div id="h2a-install-guide" class="banner mt2 hidden"></div>
+      </div>
+    </section>
+
+    <!-- 2. HTML-СТУДИЯ -->
+    <section id="ws-htmlstudio" class="workspace">
+      <div class="ws-head">
+        <div class="ws-title">🌐 HTML-студия и живой предпросмотр сайта</div>
+        <div class="history-bar">
+          <button type="button" class="btn btn-sm" onclick="undoAction()">↩ Назад</button>
+          <button type="button" class="btn btn-sm" onclick="redoAction()">↪ Вперёд</button>
+          <button type="button" class="btn btn-sm" onclick="goHome()">✕</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="toolbar" style="margin-bottom:10px;">
+          <button type="button" class="btn btn-sm" onclick="htmlLoadTemplate('landing')">🚀 Сайт</button>
+          <button type="button" class="btn btn-sm" onclick="htmlLoadTemplate('game')">🎮 Игра</button>
+          <button type="button" class="btn btn-sm" onclick="htmlConvertPlainText()">📝 Текст → HTML</button>
+          <button type="button" class="btn btn-sm" onclick="htmlExtractText()">📄 HTML → Текст</button>
+          <button type="button" class="btn btn-sm btn-primary" id="hs-view-both" onclick="setHtmlView('both')">◫ Код + Сайт</button>
+          <button type="button" class="btn btn-sm" id="hs-view-code" onclick="setHtmlView('code')">⌨️ Код</button>
+          <button type="button" class="btn btn-sm" id="hs-view-prev" onclick="setHtmlView('prev')">👁 Сайт</button>
+          <button type="button" class="btn btn-sm" onclick="setPreviewWidth('375px')">📱 Телефон</button>
+          <button type="button" class="btn btn-sm" onclick="setPreviewWidth('100%')">💻 ПК</button>
+          <button type="button" class="btn btn-sm" onclick="togglePreviewFullscreen()">⛶ Весь экран</button>
+        </div>
+
+        <div class="html-studio-split mode-both" id="html-split">
+          <div id="html-editor-col" class="field">
+            <label>HTML / CSS / JS код</label>
+            <textarea id="hs-code" class="textarea code-area" oninput="onHtmlCodeInput()"></textarea>
+          </div>
+          <div id="html-preview-col" class="preview-shell">
+            <div style="width:100%;display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <span style="font-size:11.5px;font-weight:700;color:#34d399;">● Живой предпросмотр</span>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="btn btn-sm" onclick="updateHtmlPreview()">🔄</button>
+                <button type="button" class="btn btn-danger btn-sm hidden" id="btn-exit-fs" onclick="togglePreviewFullscreen()">✕ Свернуть</button>
+              </div>
+            </div>
+            <iframe id="hs-iframe" class="preview-frame" sandbox="allow-scripts allow-modals"></iframe>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <button type="button" class="btn btn-primary" onclick="htmlDownloadSite()">⬇️ Скачать сайт (.html)</button>
+          <button type="button" class="btn btn-success" onclick="sendHtmlToApkBuilder()">📲 Установить как приложение на Android / ПК</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. ЛЮБЫЕ ФАЙЛЫ <-> ZIP / RAR -->
+    <section id="ws-anyzip" class="workspace">
+      <div class="ws-head">
+        <div class="ws-title">📦 Любые файлы ↔ ZIP / RAR (Байт-в-байт)</div>
+        <div class="history-bar">
+          <button type="button" class="btn btn-sm" onclick="undoAction()">↩ Назад</button>
+          <button type="button" class="btn btn-sm" onclick="redoAction()">↪ Вперёд</button>
+          <button type="button" class="btn btn-sm" onclick="goHome()">✕</button>
+        </div>
+      </div>
+      <div class="card">
+        <input type="file" id="f-anyzip-add" multiple class="hidden" onchange="anyZipAddFiles(this.files)" />
+        <input type="file" id="f-anyzip-open" accept=".zip,.rar,.apk,.apks,.xapk,.pptx,.docx" class="hidden" onchange="anyZipExtractArchive(this.files[0])" />
+
+        <div class="dropzone" onclick="document.getElementById('f-anyzip-add').click()">
+          <div class="dz-t">Выберите любые файлы для упаковки</div>
+          <div class="dz-s">100% сохранение исходных байтов без потерь</div>
+          <div class="dz-btns" onclick="event.stopPropagation()">
+            <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('f-anyzip-add').click()">➕ Добавить файлы</button>
+            <button type="button" class="btn btn-sm" onclick="anyZipImportDownloads()">📥 Из «Готовых файлов»</button>
+            <button type="button" class="btn btn-sm" onclick="document.getElementById('f-anyzip-open').click()">📂 Распаковать архив</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="state.anyZipItems=[];recordHistory('anyzip');renderAnyZip()">Очистить</button>
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom:10px;">
+          <label>Имя архива</label>
+          <input type="text" id="az-name" class="input" value="files_bundle" />
+        </div>
+
+        <div id="anyzip-summary" class="banner hidden"></div>
+        <div id="anyzip-list"></div>
+
+        <div class="toolbar">
+          <button type="button" class="btn btn-primary" onclick="anyZipBuildDownload('zip')">📦 Скачать .ZIP</button>
+          <button type="button" class="btn btn-success" onclick="anyZipBuildDownload('rar')">🗜️ Скачать .RAR</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. APK / XAPK <-> ZIP РАСПАКОВЩИК -->
+    <section id="ws-apkzip" class="workspace">
+      <div class="ws-head">
+        <div class="ws-title">📲 APK / XAPK ↔ ZIP Распаковщик</div>
+        <div class="history-bar">
+          <button type="button" class="btn btn-sm" onclick="undoAction()">↩ Назад</button>
+          <button type="button" class="btn btn-sm" onclick="redoAction()">↪ Вперёд</button>
+          <button type="button" class="btn btn-sm" onclick="goHome()">✕</button>
+        </div>
+      </div>
+      <div class="card">
+        <input type="file" id="f-apk" accept=".apk,.apks,.xapk,.zip,.rar" class="hidden" onchange="apkLoad(this.files[0])" />
+        <div class="toolbar" style="margin-bottom:10px;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('f-apk').click()">📂 Открыть APK / XAPK / ZIP</button>
+          <button type="button" class="btn btn-sm" onclick="apkDemo()">✨ Демо</button>
+        </div>
+        <div id="apk-info" class="banner hidden"></div>
+        <div id="apk-btns" class="toolbar hidden" style="margin-bottom:10px;">
+          <button type="button" class="btn btn-primary" onclick="apkPack('zip')">📦 Сохранить в .ZIP</button>
+          <button type="button" class="btn" onclick="apkPack('rar')">🗜️ Сохранить в .RAR</button>
+        </div>
+        <div id="apk-list"></div>
+      </div>
+    </section>
+
+    <!-- 5. JSON <-> CSV <-> BASE64 -->
+    <section id="ws-dataconv" class="workspace">
+      <div class="ws-head">
+        <div class="ws-title">📊 JSON ↔ CSV ↔ Base64</div>
+        <div class="history-bar"><button type="button" class="btn btn-sm" onclick="goHome()">✕</button></div>
+      </div>
+      <div class="card">
+        <div class="g2">
+          <textarea id="dc-in" class="textarea code-area" style="min-height:160px;">[{"name":"Алексей","score":98},{"name":"Мария","score":100}]</textarea>
+          <textarea id="dc-out" class="textarea code-area" style="min-height:160px;"></textarea>
+        </div>
+        <div class="toolbar">
+          <button type="button" class="btn btn-primary btn-sm" onclick="dcJsonToCsv()">JSON → CSV</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="dcCsvToJson()">CSV → JSON</button>
+          <button type="button" class="btn btn-sm" onclick="dcToBase64()">→ Base64</button>
+          <button type="button" class="btn btn-sm" onclick="dcFromBase64()">Base64 →</button>
+          <button type="button" class="btn btn-success btn-sm" onclick="saveTextAsFile('dc-out', 'data.txt')">⬇️ Скачать</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. PPTX <-> PDF -->
+    <section id="ws-pdfppt" class="workspace">
+      <div class="ws-head">
+        <div class="ws-title">📊 PPTX ↔ PDF (Дизайн 1-в-1)</div>
+        <div class="history-bar">
+          <button type="button" class="btn btn-sm" onclick="undoAction()">↩ Назад</button>
+          <button type="button" class="btn btn-sm" onclick="redoAction()">↪ Вперёд</button>
+          <button type="button" class="btn btn-sm" onclick="goHome()">✕</button>
+        </div>
+      </div>
+      <div class="card">
+        <input type="file" id="f-pdfppt" accept=".pptx,.pdf" class="hidden" onchange="pdfPptLoad(this.files[0])" />
+        <div class="toolbar" style="margin-bottom:10px;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('f-pdfppt').click()">📂 Открыть .PPTX или .PDF</button>
+          <button type="button" class="btn btn-sm" onclick="pdfPptDemo()">✨ Демо</button>
+          <button type="button" class="btn btn-sm" onclick="pdfPptAddSlide()">➕ Слайд</button>
+        </div>
+        <div id="pdfppt-preview" class="pages-grid" style="margin-bottom:10px;"></div>
+        <div class="toolbar">
+          <button type="button" class="btn btn-primary" onclick="exportSlidesToPdf()">⬇️ В .PDF (1-в-1)</button>
+          <button type="button" class="btn btn-success" onclick="exportSlidesToPptx()">⬇️ В .PPTX (1-в-1)</button>
+          <button type="button" class="btn" onclick="exportSlidesAsPngZip()">🖼️ Слайды в .ZIP</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. WORD <-> PDF -->
+    <section id="ws-pdfword" class="workspace">
+      <div class="ws-head">
+        <div class="ws-title">📘 Word (.docx) ↔ PDF</div>
+        <div class="history-bar">
+          <button type="button" class="btn btn-sm" onclick="undoAction()">↩ Назад</button>
+          <button type="button" class="btn btn-sm" onclick="redoAction()">↪ Вперёд</button>
+          <button type="button" class="btn btn-sm" onclick="goHome()">✕</button>
+        </div>
+      </div>
+      <div class="card">
+        <input type="file" id="f-pdfword" accept=".pdf,.docx,.txt" class="hidden" onchange="pdfWordLoad(this.files[0])" />
+        <div class="toolbar" style="margin-bottom:10px;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('f-pdfword').click()">📂 Открыть .DOCX или .PDF</button>
+          <button type="button" class="btn btn-sm" onclick="pdfWordDemo()">✨ Демо</button>
+        </div>
+        <div id="pw-preview" class="pages-grid" style="margin-bottom:10px;"></div>
+        <textarea id="pw-text" class="textarea" style="min-height:150px;" oninput="onWordTextEdit()"></textarea>
+        <div class="toolbar">
+          <button type="button" class="btn btn-primary" onclick="exportWordDocxFromState('document.docx')">⬇️ В Word (.docx)</button>
+          <button type="button" class="btn btn-success" onclick="exportWordPdfFromState('document.pdf')">⬇️ В .PDF</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8-22 ОСТАЛЬНЫЕ ИНСТРУМЕНТЫ -->
+    <section id="ws-pdfimg" class="workspace">
+      <div class="ws-head"><div class="ws-title">🖼️ PDF ↔ Изображения</div><button type="button" class="btn btn-sm" onclick="goHome()">✕</button></div>
+      <div class="card">
+        <input type="file" id="f-pdfimg" accept=".pdf,image/*" multiple class="hidden" onchange="pdfImgLoad(this.files)" />
+        <div class="toolbar" style="margin-bottom:10px;"><button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('f-pdfimg').click()">📂 Выбрать</button><button type="button" class="btn btn-sm" onclick="pdfImgDemo()">✨ Демо</button></div>
+        <div id="pdfimg-grid" class="pages-grid"></div>
+        <div class="toolbar"><button type="button" class="btn btn-primary" onclick="pdfImgBuildPdf()">⬇️ В .PDF</button><button type="button" class="btn btn-success" onclick="pdfImgDownloadZip()">📦 В .ZIP</button></div>
+      </div>
+    </section>
+
+    <section id="ws-pdfstudio" class="workspace">
+      <div class="ws-head"><div class="ws-title">📝 Редактирование и создание PDF</div><div class="history-bar"><button type="button" class="btn btn-sm" onclick="undoAction()">↩</button><button type="button" class="btn btn-sm" onclick="redoAction()">↪</button><button type="button" class="btn btn-sm" onclick="goHome()">✕</button></div></div>
+      <div class="card">
+        <input type="file" id="f-pdfstudio" accept=".pdf" class="hidden" onchange="pdfStudioLoadFile(this.files[0])" />
+        <div class="toolbar" style="margin-bottom:10px;"><button type="button" class="btn btn-sm" onclick="document.getElementById('f-pdfstudio').click()">📂 Открыть PDF</button><button type="button" class="btn btn-sm" onclick="pdfStudioAddPage()">➕ Стр.</button><button type="button" class="btn btn-danger btn-sm" onclick="pdfStudioDelPage()">🗑</button></div>
+        <div id="pdfstudio-tabs" class="toolbar" style="margin-bottom:10px;"></div>
+        <input type="text" id="ps-title" class="input" oninput="pdfStudioSyncInput()" />
+        <textarea id="ps-body" class="textarea mt2" style="min-height:160px;" oninput="pdfStudioSyncInput()"></textarea>
+        <div class="toolbar"><button type="button" class="btn btn-primary" onclick="pdfStudioExport()">⬇️ Скачать PDF</button><button type="button" class="btn" onclick="pdfStudioToPptx()">📊 В PPTX</button><button type="button" class="btn" onclick="pdfStudioToDocx()">📘 В Word</button></div>
+      </div>
+    </section>
+
+    <section id="ws-pdfannot" class="workspace">
+      <div class="ws-head"><div class="ws-title">✒️ Аннотация и подпись PDF</div><button type="button" class="btn btn-sm" onclick="goHome()">✕</button></div>
+      <div class="card">
+        <input type="file" id="f-annot" accept=".pdf,image/*" class="hidden" onchange="annotLoadFile(this.files[0])" />
+        <div class="toolbar" style="margin-bottom:10px;"><button type="button" class="btn btn-sm" onclick="document.getElementById('f-annot').click()">📂 Открыть</button><button type="button" class="btn btn-sm" onclick="annotLoadDemo()">✨ Демо</button><button type="button" class="btn btn-sm btn-primary" id="an-btn-draw" onclick="setAnnotTool('draw')">✏️ Ручка</button><button type="button" class="btn btn-sm" id="an-btn-text" onclick="setAnnotTool('text')">🔤 Текст</button><button type="button" class="btn btn-sm" id="an-btn-sign" onclick="setAnnotTool('sign')">✍️ Подпись</button></div>
+        <div id="an-opts-draw" class="g2" style="margin-bottom:10px;"><select id="an-color" class="select"><option value="#1d4ed8">Синий</option><option value="#dc2626">Красный</option></select><select id="an-size" class="select"><option value="4">Тонкая</option><option value="12">Толстая</option></select></div>
+        <div id="an-opts-text" class="hidden" style="margin-bottom:10px;"><input type="text" id="an-text-val" class="input" value="УТВЕРЖДЕНО" /></div>
+        <div id="an-opts-sign" class="hidden" style="margin-bottom:10px;"><canvas id="sig-canvas" width="560" height="150"></canvas><div class="toolbar"><button type="button" class="btn btn-primary btn-sm" onclick="annotStampSign()">✅ Вставить</button><button type="button" class="btn btn-sm" onclick="clearSig()">Очистить</button></div></div>
+        <div class="canvas-stage"><canvas id="annot-canvas"></canvas></div>
+        <div class="toolbar"><button type="button" class="btn btn-primary" onclick="annotExportPdf()">⬇️ Сохранить PDF</button></div>
+      </div>
+    </section>
+
+    <section id="ws-pdfmerge" class="workspace">
+      <div class="ws-head"><div class="ws-title">🔗 Слияние и разделение PDF</div><button type="button" class="btn btn-sm" onclick="goHome()">✕</button></div>
+      <div class="card">
+        <input type="file" id="f-pdfmerge" accept=".pdf" multiple class="hidden" onchange="pdfMergeAdd(this.files)" />
+        <div class="toolbar" style="margin-bottom:10px;"><button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('f-pdfmerge').click()">📂 Добавить PDF</button><button type="button" class="btn btn-sm" onclick="pdfMergeDemo()">✨ Демо</button></div>
+        <div id="merge-items"></div>
+        <div class="toolbar"><button type="button" class="btn btn-primary" onclick="pdfMergeAll()">⬇️ Объединить</button></div>
+      </div>
+    </section>
+
+    <section id="ws-pdfmanage" class="workspace">
+      <div class="ws-head"><div class="ws-title">📑 Страницы и сжатие PDF</div><button type="button" class="btn btn-sm" onclick="goHome()">✕</button></div>
+      <div class="card">
+        <input type="file" id="f-pdfmanage" accept=".pdf" class="hidden" onchange="pdfManageLoad(this.files[0])" />
+        <div class="toolbar" style="margin-bottom:10px;"><button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('f-pdfmanage').click()">📂 Выбрать PDF</button><button type="button" class="btn btn-sm" onclick="pdfManageDemo()">✨ Демо</button></div>
+        <div id="manage-pages-grid" class="pages-grid"></div>
+        <div class="toolbar"><button type="button" class="btn btn-primary" onclick="pdfManageExport()">⬇️ Сжать PDF</button></div>
+      </div>
+    </section>
+
+    <section id="ws-imgslides" class="workspace">
+      <div class="ws-head"><div class="ws-title">📽️ Изображения → Слайды (.pptx)</div><button type="button" class="btn btn-sm" onclick="goHome()">✕</button></div>
+      <div class="card">
+        <input type="file" id="f-imgslides" accept="image/*" multiple class="hidden" onchange="imgSlidesAdd(this.files)" />
+        <div class="toolbar" style="margin-bottom:10px;"><button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('f-imgslides').click()">📂 Выбрать фото</button><button type="button" class="btn btn-sm" onclick="imgSlidesDemo()">✨ Демо</button></div>
+        <div id="imgslides-grid" class="pages-grid"></div>
+        <div class="toolbar"><button type="button" class="btn btn-primary" onclick="imgSlidesToPptx()">⬇️ Собрать .PPTX</button></div>
+      </div>
+    </section>
+
+    <section id="ws-textimg2png" class="workspace">
+      <div class="ws-head">
+        <div class="ws-title">🖼️ Изображение или Текст → PNG</div>
+        <div class="history-bar">
+          <button type="button" class="btn btn-sm" onclick="undoAction()">↩ Назад</button>
+          <button type="button" class="btn btn-sm" onclick="redoAction()">↪ Вперёд</button>
+          <button type="button" class="btn btn-sm" onclick="goHome()">✕</button>
+        </div>
+      </div>
+      <div class="card">
+        <input type="file" id="f-t2p-imgs" accept="image/*" multiple class="hidden" onchange="t2pLoadImages(this.files)" />
+        <input type="file" id="f-t2p-txt" accept=".txt,.md,.html,.docx" class="hidden" onchange="t2pLoadTextFile(this.files[0])" />
+
+        <div class="toolbar" style="margin-top:0;margin-bottom:12px;">
+          <button type="button" class="btn btn-primary btn-sm" id="t2p-tab-text" onclick="t2pSetMode('text')">📝 Текст → PNG</button>
+          <button type="button" class="btn btn-sm" id="t2p-tab-img" onclick="t2pSetMode('img')">🖼️ Фото (JPG/WebP) → PNG</button>
+        </div>
+
+        <!-- РЕЖИМ 1: ТЕКСТ В PNG -->
+        <div id="t2p-panel-text">
+          <div class="toolbar" style="margin-top:0;margin-bottom:10px;">
+            <button type="button" class="btn btn-sm" onclick="document.getElementById('f-t2p-txt').click()">📂 Загрузить .TXT / .DOCX</button>
+            <button type="button" class="btn btn-sm" onclick="t2pDemoText()">✨ Пример текста</button>
+          </div>
+
+          <div class="g3">
+            <div class="field">
+              <label>Тема и фон PNG</label>
+              <select id="t2p-theme" class="select" onchange="t2pRenderTextCanvas()">
+                <option value="dark">Тёмная карточка (#0f172a)</option>
+                <option value="light">Белый лист (#ffffff)</option>
+                <option value="gradient">Неоновый градиент</option>
+                <option value="transparent">Прозрачный фон (Alpha)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Размер шрифта</label>
+              <select id="t2p-fontsize" class="select" onchange="t2pRenderTextCanvas()">
+                <option value="28">Мелкий (28px)</option>
+                <option value="36" selected>Средний (36px)</option>
+                <option value="48">Крупный (48px)</option>
+                <option value="64">Плакат (64px)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Выравнивание и размер</label>
+              <select id="t2p-layout" class="select" onchange="t2pRenderTextCanvas()">
+                <option value="auto-left">Автовысота • По левому краю</option>
+                <option value="auto-center">Автовысота • По центру</option>
+                <option value="square-center">Квадрат 1080×1080 • По центру</option>
+                <option value="story-center">Сторис 1080×1920 • По центру</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="g2 mt2">
+            <div class="field">
+              <label>Введите текст для превращения в картинку PNG</label>
+              <textarea id="t2p-text" class="textarea" style="min-height:220px;" oninput="t2pOnInput()">Заголовок вашей карточки
+
+Напишите здесь любой текст, заметку, цитату или объявление — он мгновенно превратится в чёткое изображение PNG!</textarea>
+            </div>
+            <div class="field">
+              <label>Живой предпросмотр PNG</label>
+              <div class="canvas-stage" style="min-height:220px;align-items:center;">
+                <canvas id="t2p-canvas"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="name-bar mt2">
+            <label>✏️ Имя PNG-файла:</label>
+            <input type="text" id="t2p-filename" value="text_image" placeholder="Введите имя файла..." />
+            <span style="font-size:11px;color:var(--muted);font-weight:700;">.png</span>
+          </div>
+
+          <div class="toolbar">
+            <button type="button" class="btn btn-primary" onclick="canvasDownload('t2p-canvas', getCustomFileName('t2p-filename', 'text_image', 'png'))">⬇️ Скачать .PNG</button>
+            <button type="button" class="btn btn-success" onclick="t2pSendToSlides()">📽️ В слайды (.PPTX)</button>
+            <button type="button" class="btn" onclick="t2pSendToPdf()">📄 В .PDF</button>
+          </div>
+        </div>
+
+        <!-- РЕЖИМ 2: ЛЮБЫЕ ИЗОБРАЖЕНИЯ В PNG -->
+        <div id="t2p-panel-img" class="hidden">
+          <div class="dropzone" onclick="document.getElementById('f-t2p-imgs').click()">
+            <div class="dz-t">Выберите изображения (JPG, WebP, GIF, BMP, SVG)</div>
+            <div class="dz-s">Мгновенная пакетная перекодировка без потери качества в формат .PNG</div>
+            <div class="dz-btns" onclick="event.stopPropagation()">
+              <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('f-t2p-imgs').click()">📂 Выбрать фото</button>
+              <button type="button" class="btn btn-sm" onclick="t2pDemoImages()">✨ Демо-фото</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="state.t2pImgList=[];t2pRenderImgList()">Очистить</button>
+            </div>
+          </div>
+
+          <div id="t2p-img-grid" class="pages-grid"></div>
+
+          <div class="toolbar">
+            <button type="button" class="btn btn-primary" onclick="t2pDownloadAllPng()">⬇️ Скачать все как .PNG</button>
+            <button type="button" class="btn btn-success" onclick="t2pDownloadPngZip()">📦 Все PNG в .ZIP</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="ws-scanner" class="workspace">
+      <div class="ws-head"><div class="ws-title">📷 Сканнер в PDF</div><button type="button" class="btn btn-sm" onclick="goHome()">✕</button></div>
+      <div class="card">
+        <input type="file" id="f-scan-g" accept="image/*" multiple class="hidden" onchange="scannerAdd(this.files)" />
+        <div class="toolbar" style="margin-bottom:10px;"><button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('f-scan-g').click()">📂 Фото</button><button type="button" class="btn btn-sm" onclick="scannerDemo()">✨ Демо</button><select id="sc-mode" class="select" style="width:auto;" onchange="scannerRender()"><option value="bw">Ч/Б</option><option value="color">Цвет</option></select></div>
+        <div id="scanner-grid" class="pages-grid"></div>
+        <div class="toolbar"><button type="button" class="btn btn-primary" onclick="scannerExport()">⬇️ В PDF</button></div>
+      </div>
+    </section>
+
+    <section id="ws-idphoto" class="workspace">
+      <div class="ws-head"><div class="ws-title">🪪 Фото на удостоверение</div><button type="button" class="btn btn-sm" onclick="goHome()">✕</button></div>
+      <div class="card">
+        <input type="file" id="f-idphoto" accept="image/*" class="hidden" onchange="idPhotoLoad(this.files[0])" />
+        <div class="toolbar" style="margin-bottom:10px;"><button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('f-idphoto').click()">📂 Портрет</button><button type="button" class="btn btn-sm" onclick="idPhotoDemo()">✨ Демо</button></div>
+        <div class="canvas-stage"><canvas id="id-canvas"></canvas></div>
+        <div class="toolbar"><button type="button" class="btn btn-primary" onclick="canvasDownload('id-canvas', 'id_photo.jpg')">⬇️ Скачать</button></div>
+      </div>
+    </section>
+
+    <section id="ws-longimg" class="workspace">
+      <div class="ws-head"><div class="ws-title">📜 Длинное изображение</div><button type="button" class="btn btn-sm" onclick="goHome()">✕</button></div>
+      <div class="card">
+        <input type="file" id="f-longimg" accept="image/*" multiple class="hidden" onchange="longImgAdd(this.files)" />
+        <div class="toolbar" style="margin-bottom:10px;"><button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('f-longimg').click()">📂 Выбрать</button><button type="button" class="btn btn-sm" onclick="longImgDemo()">✨ Демо</button></div>
+        <div class="canvas-stage"><canvas id="li-canvas"></canvas></div>
+        <div class="toolbar"><button type="button" class="btn btn-primary" onclick="canvasDownload('li-canvas', 'stitched.png')">⬇️ Скачать</button></div>
+      </div>
+    </section>
+
+    <section id="ws-splitimg" class="workspace">
+      <div class="ws-head"><div class="ws-title">🧩 Изображения по страницам</div><button type="button" class="btn btn-sm" onclick="goHome()">✕</button></div>
+      <div class="card">
+        <input type="file" id="f-splitimg" accept="image/*" class="hidden" onchange="splitImgLoad(this.files[0])" />
+        <div class="toolbar" style="margin-bottom:10px;"><button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('f-splitimg').click()">📂 Выбрать</button><button type="button" class="btn btn-sm" onclick="splitImgDemo()">✨ Демо</button></div>
+        <div id="splitimg-grid" class="pages-grid"></div>
+        <div class="toolbar"><button type="button" class="btn btn-primary" onclick="splitImgDownloadZip()">📦 В .ZIP</button></div>
+      </div>
+    </section>
+
+    <section id="ws-imgopt" class="workspace">
+      <div class="ws-head"><div class="ws-title">🗜️ Сжатие и формат фото</div><button type="button" class="btn btn-sm" onclick="goHome()">✕</button></div>
+      <div class="card">
+        <input type="file" id="f-imgopt" accept="image/*" multiple class="hidden" onchange="imgOptAdd(this.files)" />
+        <div class="toolbar" style="margin-bottom:10px;"><button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('f-imgopt').click()">📂 Выбрать</button><button type="button" class="btn btn-sm" onclick="imgOptDemo()">✨ Демо</button><select id="io-fmt" class="select" style="width:auto;" onchange="imgOptReprocess()"><option value="image/webp">WebP</option><option value="image/jpeg">JPEG</option><option value="image/png">PNG</option></select></div>
+        <div id="imgopt-list" class="g2"></div>
+      </div>
+    </section>
+
+    <section id="ws-watermark" class="workspace">
+      <div class="ws-head"><div class="ws-title">💧 Водяной знак</div><button type="button" class="btn btn-sm" onclick="goHome()">✕</button></div>
+      <div class="card">
+        <input type="file" id="f-wm" accept="image/*" class="hidden" onchange="wmLoad(this.files[0])" />
+        <div class="toolbar" style="margin-bottom:10px;"><button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('f-wm').click()">📂 Фото</button><button type="button" class="btn btn-sm" onclick="wmDemo()">✨ Демо</button><input type="text" id="wm-text" class="input" style="width:auto;flex:1;" value="© FileForge" oninput="wmRender()" /></div>
+        <div class="canvas-stage"><canvas id="wm-canvas"></canvas></div>
+        <div class="toolbar"><button type="button" class="btn btn-primary" onclick="canvasDownload('wm-canvas', 'watermarked.png')">⬇️ Скачать</button></div>
+      </div>
+    </section>
+
+    <section id="ws-qrcode" class="workspace">
+      <div class="ws-head"><div class="ws-title">📱 Генератор QR-кодов</div><button type="button" class="btn btn-sm" onclick="goHome()">✕</button></div>
+      <div class="card">
+        <input type="text" id="qr-data" class="input" value="https://fileforge.app" oninput="qrRender()" />
+        <div class="canvas-stage mt2"><canvas id="qr-canvas" width="280" height="280" style="background:#fff;padding:10px;border-radius:10px;"></canvas></div>
+        <div class="toolbar"><button type="button" class="btn btn-primary" onclick="canvasDownload('qr-canvas', 'qrcode.png')">⬇️ Скачать QR</button></div>
+      </div>
+    </section>
+
+    <section id="ws-vidframes" class="workspace">
+      <div class="ws-head"><div class="ws-title">🎬 Видео → Кадры</div><button type="button" class="btn btn-sm" onclick="goHome()">✕</button></div>
+      <div class="card">
+        <input type="file" id="f-vid" accept="video/*" class="hidden" onchange="vidLoad(this.files[0])" />
+        <div class="toolbar" style="margin-bottom:10px;"><button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('f-vid').click()">📂 Видео</button><button type="button" class="btn btn-sm" onclick="vidExtractFrames()">🎞️ 6 кадров</button></div>
+        <video id="vid-player" controls style="width:100%;max-height:220px;border-radius:10px;background:#000;"></video>
+        <div id="vid-grid" class="pages-grid"></div>
+        <div class="toolbar"><button type="button" class="btn btn-primary" onclick="vidExportPptx()">📊 В .PPTX</button><button type="button" class="btn btn-success" onclick="vidExportZip()">📦 В .ZIP</button></div>
+      </div>
+    </section>
+
+    <section id="ws-ocr" class="workspace">
+      <div class="ws-head"><div class="ws-title">🔍 Извлечь текст (OCR)</div><button type="button" class="btn btn-sm" onclick="goHome()">✕</button></div>
+      <div class="card">
+        <input type="file" id="f-ocr" accept=".pdf,.docx,.pptx,.html,.txt,.apk,.zip" class="hidden" onchange="ocrExtractFile(this.files[0])" />
+        <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('f-ocr').click()">📂 Выбрать файл</button>
+        <textarea id="ocr-out" class="textarea mt2"></textarea>
+        <div class="toolbar"><button type="button" class="btn btn-primary" onclick="saveTextAsFile('ocr-out', 'extracted.txt')">⬇️ Скачать .TXT</button></div>
+      </div>
+    </section>
+
+    <section id="ws-translate" class="workspace">
+      <div class="ws-head"><div class="ws-title">🌍 AI-перевод текста</div><button type="button" class="btn btn-sm" onclick="goHome()">✕</button></div>
+      <div class="card">
+        <div class="g2"><textarea id="tr-in" class="textarea">Привет! Этот документ создан для проверки перевода.</textarea><textarea id="tr-out" class="textarea"></textarea></div>
+        <div class="toolbar"><button type="button" class="btn btn-primary" onclick="runTranslate()">⚡ Перевести</button><button type="button" class="btn" onclick="saveTextAsFile('tr-out', 'translated.txt')">⬇️ Скачать</button></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- МОДАЛКА: ВЫБОР ИМЕНИ ФАЙЛА ПЕРЕД СКАЧИВАНИЕМ -->
+  <div class="modal" id="name-modal" onclick="if(event.target===this) closeNameModal()">
+    <div class="modal-box" style="max-width:420px;">
+      <div class="modal-h">
+        <div style="font-weight:800;">✏️ Назвать файл перед сохранением</div>
+        <button type="button" class="btn btn-sm" onclick="closeNameModal()">✕</button>
+      </div>
+      <div class="modal-b">
+        <div class="field">
+          <label>Имя файла (расширение сохранится автоматически)</label>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <input type="text" id="nm-input" class="input" placeholder="Введите название..." onkeydown="if(event.key==='Enter') confirmNameModal()" />
+            <span id="nm-ext" style="font-weight:800;color:var(--accent);font-size:13px;white-space:nowrap;">.png</span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-f">
+        <button type="button" class="btn btn-sm" onclick="closeNameModal()">Отмена</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="confirmNameModal()">⬇️ Сохранить файл</button>
+      </div>
     </div>
   </div>
 
-  <!-- ==================== УВЕДОМЛЕНИЕ TOAST ==================== -->
-  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <!-- МОДАЛКА: ГОТОВЫЕ ФАЙЛЫ -->
+  <div class="modal" id="dl-modal" onclick="if(event.target===this) closeDownloads()">
+    <div class="modal-box">
+      <div class="modal-h"><div style="font-weight:800;">📥 Готовые файлы</div><button type="button" class="btn btn-sm" onclick="closeDownloads()">✕</button></div>
+      <div class="modal-b" id="dl-items"><div style="text-align:center;color:var(--muted);padding:20px;">Пока нет файлов.</div></div>
+      <div class="modal-f">
+        <button type="button" class="btn btn-sm" onclick="openTool('anyzip');anyZipImportDownloads();closeDownloads()">📦 Все в ZIP</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="closeDownloads()">Закрыть</button>
+      </div>
+    </div>
+  </div>
 
-  <!-- ==================== JAVASCRIPT ЛОГИКА ==================== -->
+  <div class="toasts" id="toasts"></div>
+
   <script>
-    // Справочник флагов по странам
-    const COUNTRY_FLAGS = {
-      'Нидерланды': '🇳🇱',
-      'Германия': '🇩🇪',
-      'США': '🇺🇸',
-      'Финляндия': '🇫🇮',
-      'Япония': '🇯🇵',
-      'Турция': '🇹🇷'
+    /* =======================================================================
+       1. ГЛОБАЛЬНАЯ ИСТОРИЯ UNDO / REDO И СОСТОЯНИЕ
+       ======================================================================= */
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstallPrompt = e; });
+
+    const historyManager = {
+      stacks: {}, activeTool: 'home',
+      ensure(t) { if (!this.stacks[t]) this.stacks[t] = { undo: [], redo: [] }; return this.stacks[t]; },
+      capture(t) {
+        if (t === 'html2apk') return { code: document.getElementById('h2a-code').value, name: document.getElementById('h2a-appname').value };
+        if (t === 'htmlstudio') return { code: document.getElementById('hs-code').value };
+        if (t === 'pdfstudio') return { pages: JSON.parse(JSON.stringify(state.pdfStudioPages)), idx: state.pdfStudioIdx };
+        if (t === 'pdfppt') return { slides: JSON.parse(JSON.stringify(state.slides)) };
+        if (t === 'pdfword') return { text: document.getElementById('pw-text').value, pages: JSON.parse(JSON.stringify(state.wordPages)) };
+        if (t === 'textimg2png') return { text: document.getElementById('t2p-text').value, theme: document.getElementById('t2p-theme').value };
+        if (t === 'anyzip') return { items: state.anyZipItems.map(e => ({ name: e.name, data: Array.from(e.data), type: e.type })) };
+        return null;
+      },
+      apply(t, s) {
+        if (!s) return;
+        if (t === 'html2apk') { document.getElementById('h2a-code').value = s.code; document.getElementById('h2a-appname').value = s.name; h2aRenderPreview(); h2aUpdateLivePreview(); }
+        if (t === 'htmlstudio') { document.getElementById('hs-code').value = s.code; updateHtmlPreview(); }
+        if (t === 'pdfstudio') { state.pdfStudioPages = s.pages; state.pdfStudioIdx = s.idx; renderPdfStudio(); }
+        if (t === 'pdfppt') { state.slides = s.slides; renderPdfPpt(); }
+        if (t === 'pdfword') { document.getElementById('pw-text').value = s.text; state.wordPages = s.pages; renderWordPreview(); }
+        if (t === 'textimg2png') { document.getElementById('t2p-text').value = s.text; document.getElementById('t2p-theme').value = s.theme; t2pRenderTextCanvas(); }
+        if (t === 'anyzip') { state.anyZipItems = s.items.map(e => ({ name: e.name, data: new Uint8Array(e.data), type: e.type })); renderAnyZip(); }
+      },
+      push(t) {
+        const st = this.ensure(t), snap = this.capture(t);
+        if (!snap) return;
+        const ser = JSON.stringify(snap);
+        if (st.undo.length && JSON.stringify(st.undo[st.undo.length - 1]) === ser) return;
+        st.undo.push(snap); if (st.undo.length > 25) st.undo.shift(); st.redo = []; this.updateButtons();
+      },
+      undo() {
+        const st = this.ensure(this.activeTool);
+        if (st.undo.length < 2) return toast('Нечего отменять');
+        st.redo.push(st.undo.pop()); this.apply(this.activeTool, st.undo[st.undo.length - 1]); this.updateButtons(); toast('↩ Отменено');
+      },
+      redo() {
+        const st = this.ensure(this.activeTool);
+        if (!st.redo.length) return toast('Нечего возвращать');
+        const next = st.redo.pop(); st.undo.push(next); this.apply(this.activeTool, next); this.updateButtons(); toast('↪ Возвращено');
+      },
+      updateButtons() {
+        const st = this.ensure(this.activeTool);
+        document.getElementById('btn-undo-global').disabled = st.undo.length <= 1;
+        document.getElementById('btn-redo-global').disabled = st.redo.length === 0;
+      }
     };
 
-    const COUNTRIES = ['Все', 'Нидерланды', 'Германия', 'США', 'Финляндия', 'Япония', 'Турция'];
-    const PROTOCOLS = ['Все', 'VLESS Reality', 'VMess', 'Trojan', 'Shadowsocks'];
+    function recordHistory(t) { historyManager.push(t); }
+    function undoAction() { historyManager.undo(); }
+    function redoAction() { historyManager.redo(); }
 
-    // Начальные 10 правдоподобных конфигурационных ключей для Happ
-    const DEFAULT_CONFIGS = [
-      {
-        id: 'cfg-1',
-        country: 'Нидерланды',
-        city: 'Амстердам • Core-01',
-        protocol: 'VLESS Reality',
-        protocolBadge: 'VLESS + Reality + Vision',
-        speed: '1.2 Гбит/с',
-        load: 24,
-        ping: 38,
-        status: 'Онлайн',
-        updatedAt: '4 мин назад',
-        uri: 'vless://8f4a2e91-7c3b-4d19-9a82-5e1f0c8b4412@ams-edge01.happnode.net:443?encryption=none&flow=xtls-rprx-vision&security=reality&sni=www.microsoft.com&fp=chrome&pbk=9xK7vL2mQpR8wN4tY6zJ1cV5bH0dF3gS8aM2nK7xP1w&sid=6a8f12c4&type=tcp&headerType=none#NL-Amsterdam-Reality-01'
-      },
-      {
-        id: 'cfg-2',
-        country: 'Германия',
-        city: 'Франкфурт • DE-Fast',
-        protocol: 'VLESS Reality',
-        protocolBadge: 'VLESS + Reality + gRPC',
-        speed: '2.5 Гбит/с',
-        load: 31,
-        ping: 42,
-        status: 'Онлайн',
-        updatedAt: '9 мин назад',
-        uri: 'vless://3c91d7b4-1e82-4a56-b309-7f2a6d4e8901@fra-gw02.happnode.net:443?encryption=none&security=reality&sni=www.apple.com&fp=ios&pbk=4mN8bV2cX9zL1kJ7hG5fD3sA0pO6iU4yT2rE8wQ1qZ9&sid=19e4b702&type=grpc&serviceName=grpc_tun#DE-Frankfurt-Reality-02'
-      },
-      {
-        id: 'cfg-3',
-        country: 'Финляндия',
-        city: 'Хельсинки • Nordic-1',
-        protocol: 'VLESS Reality',
-        protocolBadge: 'VLESS + Reality + Vision',
-        speed: '1.0 Гбит/с',
-        load: 18,
-        ping: 29,
-        status: 'Онлайн',
-        updatedAt: '14 мин назад',
-        uri: 'vless://a71b5c09-6d42-48e1-8f33-2c9e1a7b5540@hel-fi01.happnode.net:8443?encryption=none&flow=xtls-rprx-vision&security=reality&sni=www.samsung.com&fp=firefox&pbk=7pL3kM9nB2vC6xZ8aS4dF1gH5jK0qW2eR7tY4uI9oP3&sid=8c2d51a9&type=tcp#FI-Helsinki-UltraLowPing'
-      },
-      {
-        id: 'cfg-4',
-        country: 'США',
-        city: 'Нью-Йорк • US-East',
-        protocol: 'Trojan',
-        protocolBadge: 'Trojan + TLS 1.3 + WS',
-        speed: '1.5 Гбит/с',
-        load: 47,
-        ping: 112,
-        status: 'Онлайн',
-        updatedAt: '18 мин назад',
-        uri: 'trojan://Tr0jAnH4ppSecr3tK3y9921@nyc-us04.happnode.net:443?security=tls&sni=nyc-us04.happnode.net&fp=chrome&type=ws&path=%2Fhapp-ws-stream&host=nyc-us04.happnode.net#US-NewYork-Trojan-WS'
-      },
-      {
-        id: 'cfg-5',
-        country: 'Япония',
-        city: 'Токио • JP-Gaming',
-        protocol: 'VLESS Reality',
-        protocolBadge: 'VLESS + Reality + Vision',
-        speed: '2.0 Гбит/с',
-        load: 29,
-        ping: 94,
-        status: 'Онлайн',
-        updatedAt: '23 мин назад',
-        uri: 'vless://e42f8a10-9b34-4c77-a125-6d8c3e2f1198@tyo-jp01.happnode.net:443?encryption=none&flow=xtls-rprx-vision&security=reality&sni=www.sony.com&fp=chrome&pbk=2wE5rT8yU1iO4pA7sD0fG3hJ6kL9zX2cV5bN8mQ1wE4&sid=4f7a90d1&type=tcp#JP-Tokyo-Reality-VIP'
-      },
-      {
-        id: 'cfg-6',
-        country: 'Турция',
-        city: 'Стамбул • TR-Bosphorus',
-        protocol: 'Shadowsocks',
-        protocolBadge: 'SS-2022 (chacha20-ietf)',
-        speed: '800 Мбит/с',
-        load: 52,
-        ping: 54,
-        status: 'Онлайн',
-        updatedAt: '31 мин назад',
-        uri: 'ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTpIYXBwRnJlZVR1cmtleTIwMjZLeQ==@ist-tr02.happnode.net:8388#TR-Istanbul-SS2022'
-      },
-      {
-        id: 'cfg-7',
-        country: 'Нидерланды',
-        city: 'Роттердам • NL-Cloud',
-        protocol: 'VMess',
-        protocolBadge: 'VMess + WS + TLS',
-        speed: '1.0 Гбит/с',
-        load: 64,
-        ping: 46,
-        status: 'Нагрузка',
-        updatedAt: '39 мин назад',
-        uri: 'vmess://eyJ2IjoiMiIsInBzIjoiTkwtUm90dGVyZGFtLVZNZXNzIiwiYWRkIjoicm90LW5sMDMuaGFwcG5vZGUubmV0IiwicG9ydCI6IjQ0MyIsImlkIjoiNWIyYThjMTQtM2U5MS00ZjcyLWE4MTAtOWM0ZDJlNmYxMTM3IiwiYWlkIjoiMCIsInNjeSI6ImF1dG8iLCJuZXQiOiJ3cyIsInR5cGUiOiJub25lIiwiaG9zdCI6InJvdC1ubDAzLmhhcHBub2RlLm5ldCIsInBhdGgiOiIvdm1lc3Mtd3MiLCJ0bHMiOiJ0bHMifQ=='
-      },
-      {
-        id: 'cfg-8',
-        country: 'Германия',
-        city: 'Берлин • DE-Shield',
-        protocol: 'Trojan',
-        protocolBadge: 'Trojan + Reality + TCP',
-        speed: '1.8 Гбит/с',
-        load: 21,
-        ping: 41,
-        status: 'Онлайн',
-        updatedAt: '45 мин назад',
-        uri: 'trojan://B3rl1nHappPr0xyP4ss7712@ber-de05.happnode.net:443?security=reality&sni=www.bmw.com&fp=chrome&pbk=8zX1cV4bN7mQ0wE3rT6yU9iO2pA5sD8fG1hJ4kL7zX0&sid=3b1e88f0&type=tcp#DE-Berlin-Trojan-Reality'
-      },
-      {
-        id: 'cfg-9',
-        country: 'США',
-        city: 'Лос-Анджелес • US-West',
-        protocol: 'Shadowsocks',
-        protocolBadge: 'Shadowsocks AEAD-GCM',
-        speed: '1.2 Гбит/с',
-        load: 35,
-        ping: 138,
-        status: 'Онлайн',
-        updatedAt: '52 мин назад',
-        uri: 'ss://YWVzLTI1Ni1nY206SGFwcFVTWVdlc3RTZWN1cmVLZXkyMDI2@lax-us02.happnode.net:9443#US-LosAngeles-SS-GCM'
-      },
-      {
-        id: 'cfg-10',
-        country: 'Финляндия',
-        city: 'Тампере • FI-Reserve',
-        protocol: 'VMess',
-        protocolBadge: 'VMess + gRPC + TLS',
-        speed: '1.0 Гбит/с',
-        load: 27,
-        ping: 33,
-        status: 'Онлайн',
-        updatedAt: '1 час назад',
-        uri: 'vmess://eyJ2IjoiMiIsInBzIjoiRkktVGFtcGVyZS1WTWVzcy1nUlBDIiwiYWRkIjoidG1wLWZpMDIuaGFwcG5vZGUubmV0IiwicG9ydCI6IjQ0MyIsImlkIjoiOWQ0ZTFiNzItMmE4My00YzU5LWJmMTAtN2U2YTFjOGQ0NDEyIiwiYWlkIjoiMCIsInNjeSI6ImF1dG8iLCJuZXQiOiJncnBjIiwidHlwZSI6Im5vbmUiLCJob3N0IjoidG1wLWZpMDIuaGFwcG5vZGUubmV0IiwicGF0aCI6ImZpX2dycGNfY2hhbm5lbCIsInRscyI6InRscyJ9'
+    const state = {
+      downloads: [],
+      pdfStudioPages: [{ title: 'Новый документ', body: 'Введите текст документа здесь.' }],
+      pdfStudioIdx: 0, annotPages: [], annotIdx: 0, annotTool: 'draw',
+      slides: [], wordPages: [], pdfImgList: [], mergeList: [], managePages: [],
+      scanList: [], idImg: null, imgSlides: [], longImgs: [],
+      splitImgObj: null, splitTiles: [], imgOptList: [], wmImg: null,
+      apkEntries: [], apkBase: 'app', anyZipItems: [], h2aCustomIcon: null, vidFrames: [],
+      t2pImgList: []
+    };
+
+    function toast(msg) {
+      const box = document.getElementById('toasts'), el = document.createElement('div');
+      el.className = 'toast'; el.textContent = msg; box.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.2s'; setTimeout(() => el.remove(), 220); }, 2500);
+    }
+    function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    function fmtSize(b) { if (!b) return '0 Б'; const u = ['Б', 'КБ', 'МБ', 'ГБ'], i = Math.min(3, Math.floor(Math.log(b) / Math.log(1024))); return (b / Math.pow(1024, i)).toFixed(i === 0 ? 0 : 1) + ' ' + u[i]; }
+    function filterCat(cat, btn) { document.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('active')); btn.classList.add('active'); document.querySelectorAll('.cat-block').forEach(b => b.classList.toggle('hidden', cat !== 'all' && b.dataset.cat !== cat)); }
+
+    function openTool(id) {
+      document.getElementById('home-view').classList.add('hidden');
+      document.getElementById('btn-home-top').classList.remove('hidden');
+      document.querySelectorAll('.workspace').forEach(w => w.classList.remove('active'));
+      document.getElementById('ws-' + id).classList.add('active');
+      historyManager.activeTool = id;
+      if (id === 'pdfstudio') renderPdfStudio();
+      if (id === 'pdfannot' && !state.annotPages.length) annotLoadDemo();
+      if (id === 'htmlstudio' && !document.getElementById('hs-code').value.trim()) htmlLoadTemplate('landing');
+      if (id === 'html2apk') {
+        if (!document.getElementById('h2a-code').value.trim()) document.getElementById('h2a-code').value = HTML_TEMPLATES.landing;
+        h2aRenderPreview(); h2aUpdateLivePreview();
       }
-    ];
-
-    // Состояние приложения
-    let configs = [];
-    let selectedCountry = 'Все';
-    let selectedProtocol = 'Все';
-    let isPinging = false;
-
-    // Инициализация при загрузке страницы
-    document.addEventListener('DOMContentLoaded', () => {
-      loadConfigsFromStorage();
-      renderFilters();
-      renderConfigs();
-      generateSubscriptionQR();
-      lucide.createIcons();
-    });
-
-    // Загрузка сохраненных пользовательских конфигов из localStorage
-    function loadConfigsFromStorage() {
-      try {
-        const saved = localStorage.getItem('happ_community_configs_v1');
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          configs = [...parsed, ...DEFAULT_CONFIGS];
-        } else {
-          configs = [...DEFAULT_CONFIGS];
-        }
-      } catch (e) {
-        configs = [...DEFAULT_CONFIGS];
-      }
+      if (id === 'textimg2png') t2pRenderTextCanvas();
+      if (id === 'qrcode') qrRender();
+      historyManager.push(id); historyManager.updateButtons();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // Сохранение пользовательских конфигов в localStorage
-    function saveUserConfigToStorage(newCfg) {
-      try {
-        const saved = localStorage.getItem('happ_community_configs_v1');
-        const list = saved ? JSON.parse(saved) : [];
-        list.unshift(newCfg);
-        localStorage.setItem('happ_community_configs_v1', JSON.stringify(list));
-      } catch (e) {
-        console.warn('Не удалось сохранить в localStorage:', e);
-      }
+    function goHome() {
+      document.querySelectorAll('.workspace').forEach(w => w.classList.remove('active'));
+      document.getElementById('home-view').classList.remove('hidden');
+      document.getElementById('btn-home-top').classList.add('hidden');
+      historyManager.activeTool = 'home';
+      document.getElementById('btn-undo-global').disabled = true;
+      document.getElementById('btn-redo-global').disabled = true;
     }
 
-    // Генерация QR-кода для блока автоподписки
-    function generateSubscriptionQR() {
-      const subUrl = document.getElementById('sub-url-input').value;
-      const qrContainer = document.getElementById('inline-qr');
-      qrContainer.innerHTML = '';
-      new QRCode(qrContainer, {
-        text: subUrl,
-        width: 144,
-        height: 144,
-        colorDark: '#07090f',
-        colorLight: '#ffffff',
-        correctLevel: QRCode.CorrectLevel.M
-      });
+    let pendingSave = null;
+    function sanitizeFileName(raw, fallback) {
+      const cleaned = String(raw || '').trim().replace(/[\\/:*?"<>|]+/g, '_');
+      return cleaned || fallback || 'file';
+    }
+    function getCustomFileName(inputId, fallback, ext) {
+      const el = document.getElementById(inputId);
+      const base = sanitizeFileName(el ? el.value : '', fallback).replace(new RegExp('\\.' + ext + '$', 'i'), '');
+      return `${base}.${ext}`;
     }
 
-    // Рендер кнопок фильтров (страны и протоколы)
-    function renderFilters() {
-      const countryWrap = document.getElementById('country-filters');
-      countryWrap.innerHTML = COUNTRIES.map(country => {
-        const active = selectedCountry === country;
-        const flag = COUNTRY_FLAGS[country] ? `${COUNTRY_FLAGS[country]} ` : '🌐 ';
-        return `
-          <button onclick="setCountryFilter('${country}')"
-            class="px-3 py-1.5 rounded-xl text-xs font-medium transition-all ${
-              active
-                ? 'bg-cyan-500/20 text-cyan-200 border border-cyan-400/60 shadow-sm shadow-cyan-500/20'
-                : 'bg-[#07090f] text-slate-400 hover:text-slate-200 border border-slate-800 hover:border-slate-700'
-            }">
-            ${flag}${country}
-          </button>
-        `;
-      }).join('');
-
-      const protoWrap = document.getElementById('protocol-filters');
-      protoWrap.innerHTML = PROTOCOLS.map(proto => {
-        const active = selectedProtocol === proto;
-        return `
-          <button onclick="setProtocolFilter('${proto}')"
-            class="px-3 py-1.5 rounded-xl text-xs font-medium transition-all ${
-              active
-                ? 'bg-purple-500/25 text-purple-200 border border-purple-400/60 shadow-sm shadow-purple-500/20'
-                : 'bg-[#07090f] text-slate-400 hover:text-slate-200 border border-slate-800 hover:border-slate-700'
-            }">
-            ${proto}
-          </button>
-        `;
-      }).join('');
-    }
-
-    function setCountryFilter(country) {
-      selectedCountry = country;
-      renderFilters();
-      renderConfigs();
-    }
-
-    function setProtocolFilter(proto) {
-      selectedProtocol = proto;
-      renderFilters();
-      renderConfigs();
-    }
-
-    function resetFilters() {
-      selectedCountry = 'Все';
-      selectedProtocol = 'Все';
-      document.getElementById('search-input').value = '';
-      renderFilters();
-      renderConfigs();
-    }
-
-    // Определение цвета пинга
-    function getPingBadgeStyle(ping) {
-      if (ping === null) return { color: 'text-cyan-300', dot: 'bg-cyan-400 animate-ping', text: 'Проверка...' };
-      if (ping <= 60) return { color: 'text-emerald-400', dot: 'bg-emerald-400', text: `${ping} мс` };
-      if (ping <= 115) return { color: 'text-amber-400', dot: 'bg-amber-400', text: `${ping} мс` };
-      return { color: 'text-rose-400', dot: 'bg-rose-400', text: `${ping} мс` };
-    }
-
-    // Рендер списка карточек серверов
-    function renderConfigs() {
-      const query = document.getElementById('search-input').value.trim().toLowerCase();
-      const filtered = configs.filter(item => {
-        const matchCountry = selectedCountry === 'Все' || item.country === selectedCountry;
-        const matchProtocol = selectedProtocol === 'Все' || item.protocol === selectedProtocol;
-        const matchSearch = !query ||
-          item.country.toLowerCase().includes(query) ||
-          item.city.toLowerCase().includes(query) ||
-          item.protocolBadge.toLowerCase().includes(query) ||
-          item.uri.toLowerCase().includes(query);
-        return matchCountry && matchProtocol && matchSearch;
-      });
-
-      document.getElementById('configs-count-badge').textContent = filtered.length;
-
-      const grid = document.getElementById('configs-grid');
-      const empty = document.getElementById('empty-state');
-
-      if (filtered.length === 0) {
-        grid.innerHTML = '';
-        empty.classList.remove('hidden');
+    function saveFile(blob, name, skipPrompt = false) {
+      if (!blob) return;
+      if (skipPrompt) {
+        finalizeSaveFile(blob, name);
         return;
       }
-
-      empty.classList.add('hidden');
-
-      grid.innerHTML = filtered.map(item => {
-        const flag = COUNTRY_FLAGS[item.country] || '🌐';
-        const pingInfo = getPingBadgeStyle(item.ping);
-        const isHighLoad = item.load > 60;
-        const statusColor = isHighLoad
-          ? 'bg-amber-500/10 text-amber-300 border-amber-500/30'
-          : 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30';
-
-        // Безопасное экранирование URI для атрибутов
-        const safeUri = item.uri.replace(/"/g, '&quot;');
-        const happDeepLink = `happ://add/${encodeURIComponent(item.uri)}`;
-
-        return `
-          <article class="group flex flex-col justify-between rounded-2xl bg-[#0d111c] border border-slate-800/90 neon-border-hover p-5 transition-all duration-200">
-            <div class="space-y-4">
-              <!-- Верхняя строка: Страна, город и пинг -->
-              <div class="flex items-start justify-between gap-2">
-                <div class="flex items-center gap-3">
-                  <div class="w-11 h-11 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-2xl shrink-0">
-                    ${flag}
-                  </div>
-                  <div>
-                    <div class="flex items-center gap-1.5">
-                      <h3 class="font-bold text-white text-sm sm:text-base leading-snug">${item.country}</h3>
-                      ${item.isUserAdded ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30">Сообщество</span>' : ''}
-                    </div>
-                    <p class="text-xs text-slate-400">${item.city}</p>
-                  </div>
-                </div>
-
-                <!-- Бейдж пинга -->
-                <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#07090f] border border-slate-800 font-mono text-xs ${pingInfo.color}">
-                  <span class="w-2 h-2 rounded-full ${pingInfo.dot}"></span>
-                  <span>${pingInfo.text}</span>
-                </div>
-              </div>
-
-              <!-- Протокол и статус -->
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-mono font-medium bg-cyan-500/10 text-cyan-300 border border-cyan-500/25">
-                  <i data-lucide="shield" class="w-3 h-3"></i>
-                  ${item.protocolBadge}
-                </span>
-
-                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium border ${statusColor}">
-                  ${isHighLoad ? 'Нагрузка ' + item.load + '%' : 'Онлайн • ' + item.load + '%'}
-                </span>
-              </div>
-
-              <!-- Превью ключа конфигурации -->
-              <div class="bg-[#07090f] border border-slate-800/90 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
-                <code class="font-mono text-[11px] text-slate-400 truncate select-all">${item.uri}</code>
-                <span class="text-[10px] text-slate-500 shrink-0">${item.speed}</span>
-              </div>
-
-              <!-- Метаданные времени обновления -->
-              <div class="flex items-center justify-between text-[11px] text-slate-500">
-                <span class="inline-flex items-center gap-1">
-                  <i data-lucide="clock" class="w-3 h-3"></i> Обновлено: ${item.updatedAt}
-                </span>
-                <span>Happ Ready ✓</span>
-              </div>
-            </div>
-
-            <!-- Кнопки действий карточки -->
-            <div class="grid grid-cols-12 gap-2 pt-4 mt-4 border-t border-slate-800/70">
-              <button onclick="copyConfigKey('${item.id}')"
-                class="col-span-6 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-semibold bg-slate-800/90 hover:bg-slate-700 text-white border border-slate-700/80 transition active:scale-95">
-                <i data-lucide="copy" class="w-3.5 h-3.5 text-cyan-400"></i>
-                <span>Скопировать ключ</span>
-              </button>
-
-              <button onclick="openQrModal('${item.id}')"
-                title="Показать QR-код для Happ"
-                class="col-span-2 inline-flex items-center justify-center py-2.5 px-2 rounded-xl text-xs font-semibold bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700/80 transition active:scale-95">
-                <i data-lucide="qr-code" class="w-4 h-4 text-purple-400"></i>
-              </button>
-
-              <a href="${happDeepLink}"
-                onclick="handleDeepLinkClick(event, 'Импорт ключа в приложение Happ...')"
-                class="col-span-4 inline-flex items-center justify-center gap-1 py-2.5 px-2.5 rounded-xl text-xs font-bold bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/40 transition active:scale-95">
-                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-                <span>В Happ</span>
-              </a>
-            </div>
-          </article>
-        `;
-      }).join('');
-
-      lucide.createIcons();
+      const dotIdx = name.lastIndexOf('.');
+      const base = dotIdx > 0 ? name.slice(0, dotIdx) : name;
+      const ext = dotIdx > 0 ? name.slice(dotIdx) : '';
+      pendingSave = { blob, ext };
+      document.getElementById('nm-input').value = base;
+      document.getElementById('nm-ext').textContent = ext;
+      document.getElementById('name-modal').classList.add('open');
+      setTimeout(() => { const inp = document.getElementById('nm-input'); inp.focus(); inp.select(); }, 40);
     }
 
-    // Реалистичная анимация проверки пинга всех серверов
-    function pingAllServers() {
-      if (isPinging) return;
-      isPinging = true;
-
-      const btn = document.getElementById('ping-all-btn');
-      const btnText = document.getElementById('ping-btn-text');
-      btn.classList.add('opacity-80', 'cursor-wait');
-      btnText.textContent = 'Идет опрос узлов...';
-
-      // Переводим все карточки в состояние проверки
-      configs.forEach(c => { c.ping = null; });
-      renderConfigs();
-
-      // Поочередно обновляем задержку с реалистичным разбросом
-      configs.forEach((cfg, index) => {
-        const delay = 350 + index * 180 + Math.random() * 250;
-        setTimeout(() => {
-          const baseByCountry = {
-            'Финляндия': 28,
-            'Нидерланды': 39,
-            'Германия': 43,
-            'Турция': 56,
-            'Япония': 96,
-            'США': 118
-          };
-          const base = baseByCountry[cfg.country] || 55;
-          const jitter = Math.floor(Math.random() * 22) - 8;
-          cfg.ping = Math.max(18, base + jitter);
-          cfg.load = Math.min(82, Math.max(12, cfg.load + (Math.floor(Math.random() * 11) - 5)));
-          cfg.status = cfg.load > 60 ? 'Нагрузка' : 'Онлайн';
-          renderConfigs();
-
-          if (index === configs.length - 1) {
-            isPinging = false;
-            btn.classList.remove('opacity-80', 'cursor-wait');
-            btnText.textContent = 'Проверить пинг всех серверов';
-            showToast('Проверка пинга завершена! Все узлы доступны.', 'success');
-          }
-        }, delay);
-      });
+    function closeNameModal() {
+      document.getElementById('name-modal').classList.remove('open');
+      pendingSave = null;
     }
 
-    // Универсальное копирование текста в буфер обмена (с fallback для iFrame)
-    function copyTextToClipboard(text) {
-      if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(text).catch(() => fallbackCopyText(text));
-      } else {
-        fallbackCopyText(text);
-      }
+    function confirmNameModal() {
+      if (!pendingSave) return;
+      const base = sanitizeFileName(document.getElementById('nm-input').value, 'file');
+      const finalName = base.toLowerCase().endsWith(pendingSave.ext.toLowerCase()) ? base : (base + pendingSave.ext);
+      const blob = pendingSave.blob;
+      closeNameModal();
+      finalizeSaveFile(blob, finalName);
     }
 
-    function fallbackCopyText(text) {
-      const textarea = document.createElement('textarea');
-      textarea.value = text;
-      textarea.style.position = 'fixed';
-      textarea.style.left = '-9999px';
-      document.body.appendChild(textarea);
-      textarea.focus();
-      textarea.select();
-      try {
-        document.execCommand('copy');
-      } catch (err) {
-        console.error('Ошибка копирования:', err);
-      }
-      document.body.removeChild(textarea);
+    function finalizeSaveFile(blob, name) {
+      const url = URL.createObjectURL(blob);
+      const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      state.downloads.unshift({ name, url, size: blob.size, time, blob });
+      renderDownloads();
+      const a = document.createElement('a'); a.href = url; a.download = name; a.style.display = 'none';
+      document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 500);
+      toast(`Сохранено: ${name}`);
+      if (window.self !== window.top) openDownloads();
     }
 
-    // Копирование автоподписки
-    function copySubscription() {
-      const url = document.getElementById('sub-url-input').value;
-      copyTextToClipboard(url);
-      showToast('Ссылка автоподписки скопирована! Вставьте её в Happ.', 'success');
-    }
-
-    // Копирование конкретного ключа
-    function copyConfigKey(id) {
-      const item = configs.find(c => c.id === id);
+    function renameDownloadItem(idx) {
+      const item = state.downloads[idx];
       if (!item) return;
-      copyTextToClipboard(item.uri);
-      showToast(`Ключ скопирован! (${item.country} • ${item.protocol})`, 'success');
-    }
-
-    // Обработка клика по диплинку happ://add/...
-    function handleDeepLinkClick(e, message) {
-      showToast(message, 'info');
-    }
-
-    // Модальное окно QR-кода для карточки
-    function openQrModal(id) {
-      const item = configs.find(c => c.id === id);
-      if (!item) return;
-
-      const flag = COUNTRY_FLAGS[item.country] || '🌐';
-      document.getElementById('qr-modal-badge').textContent = item.protocolBadge;
-      document.getElementById('qr-modal-title').textContent = `${flag} ${item.country} • ${item.city}`;
-
-      const container = document.getElementById('modal-qr');
-      container.innerHTML = '';
-      new QRCode(container, {
-        text: item.uri,
-        width: 210,
-        height: 210,
-        colorDark: '#07090f',
-        colorLight: '#ffffff',
-        correctLevel: QRCode.CorrectLevel.L
-      });
-
-      const copyBtn = document.getElementById('qr-modal-copy-btn');
-      copyBtn.onclick = () => copyConfigKey(item.id);
-
-      const modal = document.getElementById('qr-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeQrModal() {
-      const modal = document.getElementById('qr-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    // Модальное окно добавления конфига пользователем
-    function openAddModal() {
-      document.getElementById('add-error-msg').classList.add('hidden');
-      const modal = document.getElementById('add-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeAddModal() {
-      const modal = document.getElementById('add-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    // Определение протокола по префиксу URI
-    function detectProtocol(uri) {
-      const lower = uri.toLowerCase();
-      if (lower.startsWith('vless://')) {
-        return {
-          protocol: 'VLESS Reality',
-          badge: lower.includes('reality') ? 'VLESS + Reality' : 'VLESS + TLS'
-        };
-      }
-      if (lower.startsWith('vmess://')) {
-        return { protocol: 'VMess', badge: 'VMess + WS/TLS' };
-      }
-      if (lower.startsWith('trojan://')) {
-        return { protocol: 'Trojan', badge: 'Trojan + TLS' };
-      }
-      if (lower.startsWith('ss://')) {
-        return { protocol: 'Shadowsocks', badge: 'Shadowsocks AEAD' };
-      }
-      return null;
-    }
-
-    // Отправка формы нового конфига
-    function submitNewConfig(e) {
-      e.preventDefault();
-      const country = document.getElementById('new-country').value;
-      const city = document.getElementById('new-city').value.trim();
-      const uri = document.getElementById('new-uri').value.trim();
-      const errorEl = document.getElementById('add-error-msg');
-
-      const detected = detectProtocol(uri);
-      if (!detected) {
-        errorEl.classList.remove('hidden');
-        return;
-      }
-
-      errorEl.classList.add('hidden');
-
-      const newConfig = {
-        id: 'user-' + Date.now(),
-        country,
-        city,
-        protocol: detected.protocol,
-        protocolBadge: detected.badge,
-        speed: '1.0 Гбит/с',
-        load: Math.floor(Math.random() * 25) + 10,
-        ping: Math.floor(Math.random() * 45) + 32,
-        status: 'Онлайн',
-        updatedAt: 'Только что',
-        uri,
-        isUserAdded: true
-      };
-
-      configs.unshift(newConfig);
-      saveUserConfigToStorage(newConfig);
-
-      // Сбрасываем фильтры, чтобы пользователь сразу увидел свой ключ сверху
-      selectedCountry = 'Все';
-      selectedProtocol = 'Все';
-      renderFilters();
-      renderConfigs();
-
-      document.getElementById('add-config-form').reset();
-      closeAddModal();
-      showToast('Спасибо! Ваш конфиг опубликован в общем списке.', 'success');
-    }
-
-    // Закрытие модалок по клику на темный фон
-    document.getElementById('qr-modal').addEventListener('click', (e) => {
-      if (e.target.id === 'qr-modal') closeQrModal();
-    });
-    document.getElementById('add-modal').addEventListener('click', (e) => {
-      if (e.target.id === 'add-modal') closeAddModal();
-    });
-
-    // Красивые всплывающие уведомления Toast
-    function showToast(message, type = 'success') {
-      const container = document.getElementById('toast-container');
-      const toast = document.createElement('div');
-
-      const borderClass = type === 'success'
-        ? 'border-emerald-500/50 bg-[#0c1618]/95 text-emerald-100'
-        : 'border-cyan-500/50 bg-[#0c1320]/95 text-cyan-100';
-
-      const iconName = type === 'success' ? 'check-circle-2' : 'zap';
-      const iconColor = type === 'success' ? 'text-emerald-400' : 'text-cyan-400';
-
-      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border ${borderClass} shadow-2xl backdrop-blur-md text-xs sm:text-sm font-medium transform transition-all duration-300 translate-y-2 opacity-0`;
-      toast.innerHTML = `
-        <i data-lucide="${iconName}" class="w-4 h-4 ${iconColor} shrink-0"></i>
-        <span>${message}</span>
+      const dotIdx = item.name.lastIndexOf('.');
+      const base = dotIdx > 0 ? item.name.slice(0, dotIdx) : item.name;
+      const ext = dotIdx > 0 ? item.name.slice(dotIdx) : '';
+      const row = document.getElementById('dl-row-' + idx);
+      if (!row) return;
+      row.innerHTML = `
+        <div style="display:flex;align-items:center;gap:6px;width:100%;">
+          <input type="text" id="dl-edit-${idx}" class="input" style="padding:6px 8px;font-size:12.5px;" value="${esc(base)}" onkeydown="if(event.key==='Enter') applyDownloadRename(${idx})" />
+          <span style="font-size:11.5px;color:var(--muted);font-weight:700;">${esc(ext)}</span>
+          <button type="button" class="btn btn-success btn-sm" onclick="applyDownloadRename(${idx})">✓</button>
+        </div>
       `;
-
-      container.appendChild(toast);
-      lucide.createIcons();
-
-      requestAnimationFrame(() => {
-        toast.classList.remove('translate-y-2', 'opacity-0');
-      });
-
-      setTimeout(() => {
-        toast.classList.add('translate-y-2', 'opacity-0');
-        setTimeout(() => toast.remove(), 300);
-      }, 3200);
+      setTimeout(() => { const inp = document.getElementById('dl-edit-' + idx); if (inp) { inp.focus(); inp.select(); } }, 20);
     }
-  </script>
+
+    function applyDownloadRename(idx) {
+      const item = state.downloads[idx];
+      const inp = document.getElementById('dl-edit-' + idx);
+      if (!item || !inp) return;
+      const dotIdx = item.name.lastIndexOf('.');
+      const ext = dotIdx > 0 ? item.name.slice(dotIdx) : '';
+      const newBase = sanitizeFileName(inp.value, 'file');
+      item.name = newBase.toLowerCase().endsWith(ext.toLowerCase()) ? newBase : (newBase + ext);
+      renderDownloads();
+      toast(`Переименовано: ${item.name}`);
+    }
+
+    function openDownloads() { document.getElementById('dl-modal').classList.add('open'); renderDownloads(); }
+    function closeDownloads() { document.getElementById('dl-modal').classList.remove('open'); }
+    function renderDownloads() {
+      document.getElementById('dl-badge').textContent = state.downloads.length;
+      const el = document.getElementById('dl-items');
+      if (!state.downloads.length) { el.innerHTML = `<div style="text-align:center;color:var(--muted);padding:20px;">Пока нет файлов.</div>`; return; }
+      el.innerHTML = state.downloads.map((d, idx) => `<div class="row-item" id="dl-row-${idx}"><div class="row-main"><div class="row-title">${esc(d.name)}</div><div class="row-sub">${fmtSize(d.size)} • ${d.time}</div></div><div style="display:flex;gap:5px;"><button type="button" class="btn btn-sm" title="Переименовать" onclick="renameDownloadItem(${idx})">✏️</button><a class="btn btn-sm" href="${d.url}" target="_blank">Открыть</a><a class="btn btn-success btn-sm" href="${d.url}" download="${esc(d.name)}">⬇️</a></div></div>`).join('');
+    }
+    function canvasDownload(id, fn) { document.getElementById(id).toBlob(b => saveFile(b, fn), fn.endsWith('.jpg') ? 'image/jpeg' : 'image/png', 0.94); }
+    function saveTextAsFile(id, fn) { saveFile(new Blob([document.getElementById(id).value], { type: 'text/plain;charset=utf-8' }), fn); }
+
+    /* =======================================================================
+       2. ДВИЖКИ ZIP, PDF, PPTX И DOCX
+       ======================================================================= */
+    const CRC32 = (() => { const t = new Uint32Array(256); for (let i = 0; i < 256; i++) { let c = i; for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1); t[i] = c; } return t; })();
+
+    function buildZip(entries, mime = 'application/zip') {
+      const enc = new TextEncoder(), parts = [], cd = []; let off = 0;
+      for (const it of entries) {
+        const nb = enc.encode(it.name), d = it.data instanceof Uint8Array ? it.data : new Uint8Array(it.data);
+        let crc = 0xffffffff; for (let i = 0; i < d.length; i++) crc = CRC32[(crc ^ d[i]) & 0xff] ^ (crc >>> 8); crc = (crc ^ 0xffffffff) >>> 0;
+        const lh = new Uint8Array(30 + nb.length), lv = new DataView(lh.buffer);
+        lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true); lv.setUint16(6, 0x0800, true);
+        lv.setUint32(14, crc, true); lv.setUint32(18, d.length, true); lv.setUint32(22, d.length, true); lv.setUint16(26, nb.length, true); lh.set(nb, 30);
+        const ch = new Uint8Array(46 + nb.length), cv = new DataView(ch.buffer);
+        cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true); cv.setUint16(8, 0x0800, true);
+        cv.setUint32(16, crc, true); cv.setUint32(20, d.length, true); cv.setUint32(24, d.length, true); cv.setUint16(28, nb.length, true); cv.setUint32(42, off, true); ch.set(nb, 46);
+        parts.push(lh, d); cd.push(ch); off += lh.length + d.length;
+      }
+      const cdStart = off; let cdSize = 0; cd.forEach(c => { parts.push(c); cdSize += c.length; });
+      const eocd = new Uint8Array(22), ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, entries.length, true); ev.setUint16(10, entries.length, true); ev.setUint32(12, cdSize, true); ev.setUint32(16, cdStart, true);
+      parts.push(eocd); return new Blob(parts, { type: mime });
+    }
+
+    async function readZip(file) {
+      const u8 = new Uint8Array(await file.arrayBuffer()), dv = new DataView(u8.buffer), dec = new TextDecoder('utf-8');
+      let eocd = -1; for (let i = u8.length - 22; i >= Math.max(0, u8.length - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+      if (eocd === -1) throw new Error('Invalid ZIP');
+      const count = dv.getUint16(eocd + 10, true); let cd = dv.getUint32(eocd + 16, true); const out = [];
+      for (let i = 0; i < count && cd < eocd; i++) {
+        if (dv.getUint32(cd, true) !== 0x02014b50) break;
+        const method = dv.getUint16(cd + 10, true), compSize = dv.getUint32(cd + 20, true), nLen = dv.getUint16(cd + 28, true), exLen = dv.getUint16(cd + 30, true), cmLen = dv.getUint16(cd + 32, true), lOff = dv.getUint32(cd + 42, true);
+        const name = dec.decode(u8.slice(cd + 46, cd + 46 + nLen)), lnLen = dv.getUint16(lOff + 26, true), lexLen = dv.getUint16(lOff + 28, true), dStart = lOff + 30 + lnLen + lexLen, raw = u8.slice(dStart, dStart + compSize);
+        if (!name.endsWith('/')) {
+          if (method === 0) out.push({ name, data: raw });
+          else if (method === 8 && typeof DecompressionStream !== 'undefined') {
+            try { const ds = new DecompressionStream('deflate-raw'), w = ds.writable.getWriter(); w.write(raw); w.close(); out.push({ name, data: new Uint8Array(await new Response(ds.readable).arrayBuffer()) }); } catch (e) {}
+          }
+        }
+        cd += 46 + nLen + exLen + cmLen;
+      }
+      return out;
+    }
+
+    function renderTextPage(title, body, dark = false, landscape = false) {
+      const w = landscape ? 1920 : 1240, h = landscape ? 1080 : 1754, c = document.createElement('canvas'); c.width = w; c.height = h;
+      const ctx = c.getContext('2d'); ctx.fillStyle = dark ? '#0f172a' : '#ffffff'; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#4f7cff'; ctx.fillRect(0, 0, w, 14); ctx.fillStyle = dark ? '#f8fafc' : '#0f172a'; ctx.font = 'bold 46px sans-serif';
+      let y = wrapText(ctx, title || '', 85, 110, w - 170, 56);
+      ctx.fillStyle = dark ? '#334155' : '#cbd5e1'; ctx.fillRect(85, y + 6, 160, 4); y += 48;
+      ctx.fillStyle = dark ? '#cbd5e1' : '#1e293b'; ctx.font = '32px sans-serif'; wrapText(ctx, body || '', 85, y, w - 170, 46);
+      return { dataUrl: c.toDataURL('image/jpeg', 0.92), width: w, height: h, text: `${title}\n${body}` };
+    }
+
+    function wrapText(ctx, text, x, startY, maxW, lh) {
+      let y = startY;
+      for (const p of String(text).split('\n')) {
+        let line = '';
+        for (const w of p.split(' ')) {
+          const test = line ? line + ' ' + w : w;
+          if (ctx.measureText(test).width > maxW && line) { ctx.fillText(line, x, y); line = w; y += lh; } else line = test;
+        }
+        ctx.fillText(line, x, y); y += lh * 1.24;
+      }
+      return y;
+    }
+
+    function buildPdf(pages) {
+      const enc = new TextEncoder(), chunks = [], xref = [0]; let off = 0;
+      const addS = s => { const b = enc.encode(s); chunks.push(b); off += b.length; }, addB = u => { chunks.push(u); off += u.length; }, obj = n => { xref[n] = off; addS(`${n} 0 obj\n`); };
+      addS('%PDF-1.4\n'); obj(1); addS('<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+      obj(2); addS(`<< /Type /Pages /Kids [${pages.map((_, i) => (3 + i * 3) + ' 0 R').join(' ')}] /Count ${pages.length} >>\nendobj\n`);
+      pages.forEach((p, i) => {
+        const pid = 3 + i * 3, cid = pid + 1, iid = pid + 2, raw = atob(p.dataUrl.split(',')[1]), bytes = new Uint8Array(raw.length);
+        for (let k = 0; k < raw.length; k++) bytes[k] = raw.charCodeAt(k);
+        const pw = Math.max(200, Math.round(p.width * 0.5)), ph = Math.max(200, Math.round(p.height * 0.5));
+        const meta = p.text ? `%FFTXT:${btoa(unescape(encodeURIComponent(p.text)))}\n` : '';
+        obj(pid); addS(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im0 ${iid} 0 R >> >> /Contents ${cid} 0 R >>\nendobj\n`);
+        const st = `${meta}q ${pw} 0 0 ${ph} 0 0 cm /Im0 Do Q\n`;
+        obj(cid); addS(`<< /Length ${st.length} >>\nstream\n${st}endstream\nendobj\n`);
+        obj(iid); addS(`<< /Type /XObject /Subtype /Image /Width ${p.width} /Height ${p.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${bytes.length} >>\nstream\n`);
+        addB(bytes); addS('\nendstream\nendobj\n');
+      });
+      const xPos = off, tot = 3 + pages.length * 3;
+      addS(`xref\n0 ${tot}\n0000000000 65535 f \n`);
+      for (let i = 1; i < tot; i++) addS(String(xref[i]).padStart(10, '0') + ' 00000 n \n');
+      addS(`trailer\n<< /Size ${tot} /Root 1 0 R >>\nstartxref\n${xPos}\n%%EOF`);
+      return new Blob(chunks, { type: 'application/pdf' });
+    }
+
+    async function readPdf(file) {
+      const u8 = new Uint8Array(await file.arrayBuffer()), latin = new TextDecoder('latin1').decode(u8), texts = [];
+      for (const m of latin.matchAll(/%FFTXT:([A-Za-z0-9+/=]+)/g)) { try { texts.push(decodeURIComponent(escape(atob(m[1])))); } catch (e) {} }
+      const pages = []; let pos = 0, idx = 0;
+      while (pos < u8.length - 4) {
+        if (u8[pos] === 0xFF && u8[pos + 1] === 0xD8 && u8[pos + 2] === 0xFF) {
+          let end = pos + 3; while (end < u8.length - 1 && !(u8[end] === 0xFF && u8[end + 1] === 0xD9)) end++; end += 2;
+          if (end - pos > 400) {
+            const blob = new Blob([u8.slice(pos, end)], { type: 'image/jpeg' }), url = URL.createObjectURL(blob);
+            const im = await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = url; });
+            if (im && im.naturalWidth > 50) {
+              const dataUrl = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(blob); });
+              pages.push({ dataUrl, width: im.naturalWidth, height: im.naturalHeight, text: texts[idx] || '' }); idx++;
+            }
+            URL.revokeObjectURL(url); pos = end; continue;
+          }
+        }
+        pos++;
+      }
+      if (!pages.length) pages.push(renderTextPage(file.name, texts.join('\n\n') || `Документ: ${file.name}`));
+      return pages;
+    }
+
+    async function buildRealPptxFromImages(imagesArray, fitMode = 'contain', bgColorHex = '000000') {
+      const enc = new TextEncoder(), cxEmu = 12192000, cyEmu = 6858000;
+      const items = imagesArray.length ? imagesArray : [renderTextPage('Слайд 1', 'Презентация', false, true)];
+      const prepared = [];
+      for (let i = 0; i < items.length; i++) {
+        const it = items[i], im = await new Promise(r => { const img = new Image(); img.onload = () => r(img); img.src = it.dataUrl; });
+        const w = im.naturalWidth || 1920, h = im.naturalHeight || 1080, c = document.createElement('canvas'); c.width = w; c.height = h;
+        const ctx = c.getContext('2d'); ctx.fillStyle = '#' + bgColorHex; ctx.fillRect(0, 0, w, h); ctx.drawImage(im, 0, 0, w, h);
+        const raw = atob(c.toDataURL('image/jpeg', 0.94).split(',')[1]), bytes = new Uint8Array(raw.length);
+        for (let k = 0; k < raw.length; k++) bytes[k] = raw.charCodeAt(k);
+        let offX = 0, offY = 0, extCx = cxEmu, extCy = cyEmu;
+        if (fitMode === 'contain') {
+          const sr = cxEmu / cyEmu, ir = w / h;
+          if (ir > sr) { extCx = cxEmu; extCy = Math.round(cxEmu / ir); offY = Math.round((cyEmu - extCy) / 2); }
+          else { extCy = cyEmu; extCx = Math.round(cyEmu * ir); offX = Math.round((cxEmu - extCx) / 2); }
+        }
+        prepared.push({ bytes, offX, offY, extCx, extCy });
+      }
+      const entries = [
+        { name: '[Content_Types].xml', data: enc.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpg" ContentType="image/jpeg"/><Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/>${prepared.map((_, i) => `<Override PartName="/ppt/slides/slide${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>`).join('')}</Types>`) },
+        { name: '_rels/.rels', data: enc.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="ppt/presentation.xml"/></Relationships>`) },
+        { name: 'ppt/presentation.xml', data: enc.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><p:presentation xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:sldIdLst>${prepared.map((_, i) => `<p:sldId id="${256 + i}" r:id="rId${i + 1}"/>`).join('')}</p:sldIdLst><p:sldSz cx="${cxEmu}" cy="${cyEmu}" type="screen16x9"/></p:presentation>`) },
+        { name: 'ppt/_rels/presentation.xml.rels', data: enc.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${prepared.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide${i + 1}.xml"/>`).join('')}</Relationships>`) }
+      ];
+      prepared.forEach((p, i) => {
+        entries.push({ name: `ppt/media/image${i + 1}.jpg`, data: p.bytes });
+        entries.push({ name: `ppt/slides/_rels/slide${i + 1}.xml.rels`, data: enc.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/image${i + 1}.jpg"/></Relationships>`) });
+        entries.push({ name: `ppt/slides/slide${i + 1}.xml`, data: enc.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val="${bgColorHex}"/></a:solidFill><a:effectLst/></p:bgPr></p:bg><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/><p:pic><p:nvPicPr><p:cNvPr id="2" name="Picture ${i + 1}"/><p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="rId1"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x="${p.offX}" y="${p.offY}"/><a:ext cx="${p.extCx}" cy="${p.extCy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic></p:spTree></p:cSld></p:sld>`) });
+      });
+      return buildZip(entries, 'application/vnd.openxmlformats-officedocument.presentationml.presentation');
+    }
+
+    async function buildRealDocx(textContent, pageImages = []) {
+      const enc = new TextEncoder(), paras = String(textContent || '').split('\n').map(l => `<w:p><w:r><w:t xml:space="preserve">${esc(l)}</w:t></w:r></w:p>`).join('');
+      const entries = [
+        { name: '[Content_Types].xml', data: enc.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`) },
+        { name: '_rels/.rels', data: enc.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`) },
+        { name: 'word/_rels/document.xml.rels', data: enc.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${pageImages.map((_, i) => `<Relationship Id="rImg${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/page${i + 1}.jpg"/>`).join('')}</Relationships>`) }
+      ];
+      let imgXml = '';
+      for (let i = 0; i < pageImages.length; i++) {
+        const p = pageImages[i]; if (!p.dataUrl || !p.dataUrl.startsWith('data:image/')) continue;
+        const raw = atob(p.dataUrl.split(',')[1]), bytes = new Uint8Array(raw.length);
+        for (let k = 0; k < raw.length; k++) bytes[k] = raw.charCodeAt(k);
+        entries.push({ name: `word/media/page${i + 1}.jpg`, data: bytes });
+        const cx = 5760000, cy = Math.round(cx * ((p.height || 1754) / (p.width || 1240)));
+        imgXml += `<w:p><w:r><w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${i + 1}" name="Page${i + 1}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="0" name="Page${i + 1}.jpg"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rImg${i + 1}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;
+      }
+      entries.push({ name: 'word/document.xml', data: enc.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>${imgXml}${paras}</w:body></w:document>`) });
+      return buildZip(entries, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+    }
+
+    /* =======================================================================
+       3. РЕАЛЬНАЯ УСТАНОВКА НА ANDROID / ПК (WEBAPK) И СБОРКА GRADLE + GITHUB ACTIONS
+       ======================================================================= */
+    const HTML_TEMPLATES = {
+      landing: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<style>
+  body { margin:0; font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; display:flex; align-items:center; justify-content:center; min-height:100vh; padding:20px; }
+  .card { background: #1e293b; border: 1px solid #334155; border-radius: 20px; padding: 28px; max-width: 440px; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.4); }
+  h1 { margin: 0 0 10px; font-size: 24px; color: #38bdf8; }
+  p { color: #cbd5e1; line-height: 1.5; }
+  button { margin-top: 14px; background: #10b981; color: #fff; border: none; padding: 12px 22px; border-radius: 12px; font-weight: bold; cursor: pointer; font-size: 15px; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>🚀 Моё приложение</h1>
+    <p>Работает как на Android, так и на ПК! Нажмите кнопку ниже:</p>
+    <button onclick="this.textContent='Счётчик: ' + (++window.c || (window.c=1))">Нажми на меня</button>
+  </div>
 </body>
-</html>
-```
+</html>`,
+      game: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<style>
+  body { margin:0; background:#090d16; color:#fff; font-family:sans-serif; display:flex; flex-direction:column; align-items:center; justify-content:center; height:100vh; overflow:hidden; }
+  #target { width:64px; height:64px; border-radius:50%; background:radial-gradient(circle,#34d399,#059669); position:absolute; cursor:pointer; box-shadow:0 0 20px #10b981; transition:0.15s; }
+  .hud { position:fixed; top:14px; font-size:18px; font-weight:bold; }
+</style>
+</head>
+<body>
+  <div class="hud">Очки: <span id="sc">0</span></div>
+  <div id="target" onclick="hit()"></div>
+  <script>
+    let s = 0;
+    function hit(){
+      document.getElementById('sc').textContent = ++s;
+      const t = document.getElementById('target');
+      t.style.left = Math.random()*(window.innerWidth-70)+'px';
+      t.style.top = (40+Math.random()*(window.innerHeight-110))+'px';
+    }
+    hit();
+  <\/script>
+</body>
+</html>`
+    };
+
+    function h2aNormalizeHtml(rawInput) {
+      const mode = document.getElementById('h2a-inputmode').value;
+      const theme = document.getElementById('h2a-theme').value;
+      const appName = (document.getElementById('h2a-appname').value || 'Приложение').trim();
+      const trimmed = (rawInput || '').trim();
+      const looksLikeHtml = /<(html|head|body|div|p|h1|h2|script|style|button|section|table|span|a)\b/i.test(trimmed);
+
+      if (mode === 'html' || (mode === 'auto' && looksLikeHtml)) {
+        if (!/<html/i.test(trimmed)) {
+          return `<!DOCTYPE html>\n<html lang="ru">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width,initial-scale=1.0">\n<title>${esc(appName)}</title>\n</head>\n<body>\n${trimmed}\n</body>\n</html>`;
+        }
+        return trimmed;
+      }
+
+      const isDark = theme === 'dark';
+      const lines = trimmed.split('\n').map(l => l.trim()).filter(Boolean);
+      const heading = lines[0] || appName;
+      const bodyParas = (lines.length > 1 ? lines.slice(1) : lines).map(p => `<p>${esc(p)}</p>`).join('\n    ');
+
+      return `<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>${esc(appName)}</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: ${isDark ? '#0b0f19' : '#f1f5f9'}; color: ${isDark ? '#f1f5f9' : '#0f172a'}; padding: 18px; line-height: 1.65; }
+  .app-shell { max-width: 780px; margin: 0 auto; background: ${isDark ? '#131a2a' : '#ffffff'}; border: 1px solid ${isDark ? '#26324d' : '#cbd5e1'}; border-radius: 18px; padding: 24px; box-shadow: 0 12px 32px rgba(0,0,0,0.18); }
+  h1 { margin: 0 0 14px; font-size: 22px; color: ${isDark ? '#38bdf8' : '#2563eb'}; border-bottom: 1px solid ${isDark ? '#26324d' : '#e2e8f0'}; padding-bottom: 10px; }
+  p { margin: 0 0 12px; font-size: 15px; }
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <h1>${esc(heading)}</h1>
+    ${bodyParas || '<p>Приложение готово к работе на Android и ПК.</p>'}
+  </div>
+</body>
+</html>`
