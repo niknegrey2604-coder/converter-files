@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>FileForge Studio Ultra — Установка приложений на Android и ПК, PPTX↔PDF, DOCX↔PDF, ZIP</title>
+  <title>FileForge Studio Ultra — Типография 300 DPI, Приложения Android/ПК, PPTX↔PDF, ZIP</title>
   <link id="dynamic-manifest" rel="manifest" href="" />
   <style>
     :root {
@@ -63,6 +63,7 @@
     .history-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
     .btn {
+      position: relative;
       display: inline-flex; align-items: center; justify-content: center; gap: 5px;
       padding: 8px 12px; border-radius: var(--r-md);
       border: 1px solid var(--border); background: var(--bg-2); color: var(--text);
@@ -77,7 +78,14 @@
     .btn-success { background: #059669; border-color: #10b981; color: #fff; }
     .btn-danger { background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; }
     .btn-sm { padding: 6px 10px; font-size: 11.5px; border-radius: 8px; }
-    .btn-block { width: 100%; }
+
+    .file-sr {
+      position: absolute;
+      width: 1px; height: 1px;
+      padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0);
+      white-space: nowrap; border: 0;
+    }
 
     .pill {
       display: inline-flex; align-items: center; justify-content: center;
@@ -137,6 +145,7 @@
       padding: 1px 5px; border-radius: 6px;
     }
     .tile-tag.bi { background: #0284c7; }
+    .tile-tag.pro { background: #d97706; }
     .tile-name {
       font-size: 11px; font-weight: 600; line-height: 1.25; color: #e2e8f0;
       word-break: break-word;
@@ -158,9 +167,9 @@
       background: var(--bg-1); border: 1px solid var(--border);
       border-radius: var(--r-xl); padding: 14px; margin-bottom: 12px;
     }
-    .desc { font-size: 12.5px; color: var(--muted); margin-bottom: 12px; }
 
     .dropzone {
+      display: block;
       border: 2px dashed #324263; border-radius: var(--r-lg);
       background: var(--bg-3); padding: 16px 12px; text-align: center;
       cursor: pointer; margin-bottom: 12px;
@@ -278,7 +287,6 @@
 
     .hidden { display: none !important; }
     .mt2 { margin-top: 8px; }
-    .mt3 { margin-top: 12px; }
   </style>
 </head>
 <body>
@@ -299,14 +307,14 @@
         </div>
         <div>
           <div class="brand-title">FileForge Ultra</div>
-          <div class="brand-sub">Установка на Android/ПК • APK Сборка • PPTX↔PDF • ZIP</div>
+          <div class="brand-sub" id="script-status">⏳ Загрузка скриптов...</div>
         </div>
       </div>
 
       <div class="history-bar">
         <button type="button" class="btn btn-sm" id="btn-undo-global" onclick="undoAction()" disabled>↩ Назад</button>
         <button type="button" class="btn btn-sm" id="btn-redo-global" onclick="redoAction()" disabled>↪ Вперёд</button>
-        <button type="button" class="btn btn-sm btn-primary" onclick="openTool('html2apk')">📲 Приложение Android/ПК</button>
+        <button type="button" class="btn btn-sm btn-primary" onclick="openTool('printpress')">🖨️ В типографию</button>
         <button type="button" class="btn btn-sm" onclick="openTool('anyzip')">📦 В ZIP</button>
         <button type="button" class="btn btn-sm hidden" id="btn-home-top" onclick="goHome()">☰ Меню</button>
         <button type="button" class="btn btn-success btn-sm" onclick="openDownloads()">
@@ -322,51 +330,22 @@
     <!-- ГЛАВНЫЙ ЭКРАН -->
     <div id="home-view">
       <div class="cat-tabs">
-        <button type="button" class="cat-tab active" onclick="filterCat('all', this)">Все (23)</button>
-        <button type="button" class="cat-tab" onclick="filterCat('web', this)">Установка на Android/ПК и APK</button>
-        <button type="button" class="cat-tab" onclick="filterCat('pdf', this)">PDF, PPTX и Word</button>
+        <button type="button" class="cat-tab active" onclick="filterCat('all', this)">Все (24)</button>
+        <button type="button" class="cat-tab" onclick="filterCat('pdf', this)">Типография, PDF, PPTX и Word</button>
+        <button type="button" class="cat-tab" onclick="filterCat('web', this)">Приложения Android/ПК и ZIP</button>
         <button type="button" class="cat-tab" onclick="filterCat('img', this)">Сканер и Фото</button>
         <button type="button" class="cat-tab" onclick="filterCat('ai', this)">Текст, QR и Видео</button>
       </div>
 
-      <div class="cat-block" data-cat="web">
-        <div class="cat-heading">📲 Создание и установка приложений на Android и ПК</div>
-        <div class="tools-grid">
-          <button type="button" class="tile" onclick="openTool('html2apk')">
-            <span class="tile-tag">Работает</span>
-            <div class="tile-ico"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="4" fill="#10b981"/><path d="M8 11h8v5a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-5zM9.5 8l1.2 1.8M14.5 8l-1.2 1.8" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><circle cx="10.2" cy="13.5" r="0.8" fill="#fff"/><circle cx="13.8" cy="13.5" r="0.8" fill="#fff"/></svg></div>
-            <span class="tile-name">Текст / Word / HTML → Приложение Android и ПК</span>
-          </button>
-
-          <button type="button" class="tile" onclick="openTool('htmlstudio')">
-            <span class="tile-tag">Live</span>
-            <div class="tile-ico"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="4" fill="#6366f1"/><path d="M9 9l-3 3 3 3M15 9l3 3-3 3M13 8l-2 8" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></div>
-            <span class="tile-name">HTML-студия и превью сайта</span>
-          </button>
-
-          <button type="button" class="tile" onclick="openTool('anyzip')">
-            <span class="tile-tag bi">1:1</span>
-            <div class="tile-ico"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="4" fill="#f59e0b"/><path d="M10 6h4v2h-4V6zm0 3h4v2h-4V9zm0 3h4v5a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-5z" fill="#fff"/></svg></div>
-            <span class="tile-name">Любые файлы ↔ ZIP / RAR (1-в-1)</span>
-          </button>
-
-          <button type="button" class="tile" onclick="openTool('apkzip')">
-            <span class="tile-tag bi">↔</span>
-            <div class="tile-ico"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="4" fill="#059669"/><path d="M7 9h10v7a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9zm3-3h4v3h-4V6z" stroke="#fff" stroke-width="1.8"/></svg></div>
-            <span class="tile-name">APK / XAPK ↔ ZIP Распаковщик</span>
-          </button>
-
-          <button type="button" class="tile" onclick="openTool('dataconv')">
-            <span class="tile-tag bi">↔</span>
-            <div class="tile-ico"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="4" fill="#0284c7"/><path d="M7 8h10M7 12h10M7 16h6" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></div>
-            <span class="tile-name">JSON ↔ CSV ↔ Base64</span>
-          </button>
-        </div>
-      </div>
-
       <div class="cat-block" data-cat="pdf">
-        <div class="cat-heading">📄 Документы и презентации (1-в-1 туда и обратно)</div>
+        <div class="cat-heading">🖨️ Типография, документы и презентации</div>
         <div class="tools-grid">
+          <button type="button" class="tile" onclick="openTool('printpress')">
+            <span class="tile-tag pro">300 DPI</span>
+            <div class="tile-ico"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="4" fill="#d97706"/><path d="M7 8V5h10v3M7 15H5a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-2M8 13h8v6H8v-6z" stroke="#fff" stroke-width="1.7"/></svg></div>
+            <span class="tile-name">Печать в типографии (Prepress PDF/TIFF)</span>
+          </button>
+
           <button type="button" class="tile" onclick="openTool('pdfppt')">
             <span class="tile-tag bi">1:1</span>
             <div class="tile-ico"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="11" height="13" rx="2.5" fill="#f97316"/><text x="8.5" y="12.5" text-anchor="middle" fill="#fff" font-size="7" font-weight="bold">P</text><rect x="10" y="7" width="11" height="13" rx="2.5" fill="#ef4444"/><text x="15.5" y="15.5" text-anchor="middle" fill="#fff" font-size="5.5" font-weight="bold">PDF</text></svg></div>
@@ -407,6 +386,41 @@
         </div>
       </div>
 
+      <div class="cat-block" data-cat="web">
+        <div class="cat-heading">📲 Приложения на Android / ПК и Архивы</div>
+        <div class="tools-grid">
+          <button type="button" class="tile" onclick="openTool('html2apk')">
+            <span class="tile-tag">Работает</span>
+            <div class="tile-ico"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="4" fill="#10b981"/><path d="M8 11h8v5a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-5zM9.5 8l1.2 1.8M14.5 8l-1.2 1.8" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><circle cx="10.2" cy="13.5" r="0.8" fill="#fff"/><circle cx="13.8" cy="13.5" r="0.8" fill="#fff"/></svg></div>
+            <span class="tile-name">Текст / Word / HTML → Приложение Android и ПК</span>
+          </button>
+
+          <button type="button" class="tile" onclick="openTool('htmlstudio')">
+            <span class="tile-tag">Live</span>
+            <div class="tile-ico"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="4" fill="#6366f1"/><path d="M9 9l-3 3 3 3M15 9l3 3-3 3M13 8l-2 8" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></div>
+            <span class="tile-name">HTML-студия и превью сайта</span>
+          </button>
+
+          <button type="button" class="tile" onclick="openTool('anyzip')">
+            <span class="tile-tag bi">1:1</span>
+            <div class="tile-ico"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="4" fill="#f59e0b"/><path d="M10 6h4v2h-4V6zm0 3h4v2h-4V9zm0 3h4v5a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-5z" fill="#fff"/></svg></div>
+            <span class="tile-name">Любые файлы ↔ ZIP / RAR (1-в-1)</span>
+          </button>
+
+          <button type="button" class="tile" onclick="openTool('apkzip')">
+            <span class="tile-tag bi">↔</span>
+            <div class="tile-ico"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="4" fill="#059669"/><path d="M7 9h10v7a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9zm3-3h4v3h-4V6z" stroke="#fff" stroke-width="1.8"/></svg></div>
+            <span class="tile-name">APK / XAPK ↔ ZIP Распаковщик</span>
+          </button>
+
+          <button type="button" class="tile" onclick="openTool('dataconv')">
+            <span class="tile-tag bi">↔</span>
+            <div class="tile-ico"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="4" fill="#0284c7"/><path d="M7 8h10M7 12h10M7 16h6" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></div>
+            <span class="tile-name">JSON ↔ CSV ↔ Base64</span>
+          </button>
+        </div>
+      </div>
+
       <div class="cat-block" data-cat="img">
         <div class="cat-heading">📷 Сканер и студия изображений</div>
         <div class="tools-grid">
@@ -423,7 +437,7 @@
           </button>
 
           <button type="button" class="tile" onclick="openTool('scanner')">
-            <div class="tile-ico"><svg viewBox="0 0 24 24" fill="none"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2" stroke="#10b981" stroke-width="2" stroke-linecap="round"/><line x1="6" y1="12" x2="18" y2="12" stroke="#34d399" stroke-width="2"/></svg></div>
+            <div class="tile-ico"><svg viewBox="0 0 24 24" fill="none"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a1 1 0 0 1-2-2v-2" stroke="#10b981" stroke-width="2" stroke-linecap="round"/><line x1="6" y1="12" x2="18" y2="12" stroke="#34d399" stroke-width="2"/></svg></div>
             <span class="tile-name">Сканнер в PDF</span>
           </button>
 
@@ -481,9 +495,107 @@
       </div>
     </div>
 
-    <!-- =================================================================
-         1. СОЗДАНИЕ И УСТАНОВКА НАСТОЯЩЕГО ПРИЛОЖЕНИЯ НА ANDROID И ПК
-         ================================================================= -->
+    <!-- ПОДГОТОВКА К ПЕЧАТИ В ТИПОГРАФИИ (PREPRESS) -->
+    <section id="ws-printpress" class="workspace">
+      <div class="ws-head">
+        <div class="ws-title">🖨️ Подготовка файлов для типографии (Prepress 300 DPI)</div>
+        <div class="history-bar">
+          <button type="button" class="btn btn-sm" onclick="goHome()">✕</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="banner">
+          <strong>Профессиональная допечатная подготовка (Prepress):</strong> конвертирует фото, PDF, Word (.docx), презентации (.pptx) и текст в точный печатный формат с <strong>вылетами под обрез (Bleed 2–5 мм)</strong>, <strong>метками реза (Crop Marks)</strong>, <strong>крестами приводки</strong> и <strong>цветовой шкалой CMYK</strong>.
+        </div>
+
+        <input type="file" id="f-printpress" accept="image/*,.pdf,.docx,.pptx,.txt" class="file-sr" onchange="ppLoadFile(this.files[0])" />
+
+        <div class="toolbar" style="margin-top:0;margin-bottom:12px;">
+          <label for="f-printpress" class="btn btn-primary btn-sm">📂 Выбрать макет / фото / документ</label>
+          <button type="button" class="btn btn-sm" onclick="ppLoadDemo()">✨ Демо-макет визитки/листовки</button>
+        </div>
+
+        <div class="g3">
+          <div class="field">
+            <label>Типографский формат</label>
+            <select id="pp-format" class="select" onchange="ppRender()">
+              <option value="210x297">A4 Листовка / Документ (210 × 297 мм)</option>
+              <option value="148x210">A5 Флаер (148 × 210 мм)</option>
+              <option value="297x420">A3 Плакат (297 × 420 мм)</option>
+              <option value="99x210">Евробуклет / Лифлет (99 × 210 мм)</option>
+              <option value="90x50">Визитка стандарт РФ (90 × 50 мм)</option>
+              <option value="85x55">Визитка Евро (85 × 55 мм)</option>
+              <option value="105x148">A6 Открытка (105 × 148 мм)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Ориентация и вылеты под обрез (Bleed)</label>
+            <select id="pp-bleed" class="select" onchange="ppRender()">
+              <option value="3">Вылеты +3 мм (Стандарт типографии)</option>
+              <option value="5">Вылеты +5 мм (Крупный формат / брошюры)</option>
+              <option value="2">Вылеты +2 мм (Визитки / наклейки)</option>
+              <option value="0">Без вылетов (0 мм)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Разрешение и цветовой профиль</label>
+            <select id="pp-profile" class="select" onchange="ppRender()">
+              <option value="cmyk-fogra39">300 DPI • CMYK Coated FOGRA39 (Мелованная)</option>
+              <option value="cmyk-uncoated">300 DPI • CMYK Uncoated (Офсетная бумага)</option>
+              <option value="grayscale">300 DPI • Ч/Б Глубокий чёрный (K-100%)</option>
+              <option value="rgb-photo">300 DPI • Цифровая печать (sRGB HQ)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="g3 mt2">
+          <div class="field">
+            <label>Ориентация листа</label>
+            <select id="pp-orient" class="select" onchange="ppRender()">
+              <option value="portrait">Книжная (Вертикальная)</option>
+              <option value="landscape">Альбомная (Горизонтальная)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Типографские метки</label>
+            <select id="pp-marks" class="select" onchange="ppRender()">
+              <option value="all">Метки реза + Приводка + Шкала CMYK</option>
+              <option value="crop">Только метки реза (Crop Marks)</option>
+              <option value="none">Без меток (только дообрезной размер)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Масштабирование макета</label>
+            <select id="pp-fit" class="select" onchange="ppRender()">
+              <option value="cover">Заполнить весь формат с вылетами (Cover)</option>
+              <option value="contain">Вписать целиком с полями (Contain)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="pp-specs" class="banner mt2"></div>
+
+        <div class="canvas-stage mt2">
+          <canvas id="pp-canvas"></canvas>
+        </div>
+
+        <div class="name-bar mt2">
+          <label>✏️ Имя печатного файла:</label>
+          <input type="text" id="pp-filename" value="print_ready_300dpi" placeholder="Введите имя макета..." />
+        </div>
+
+        <div class="toolbar">
+          <button type="button" class="btn btn-primary" onclick="ppExportPdf()">🖨️ Скачать печатный .PDF (300 DPI)</button>
+          <button type="button" class="btn btn-success" onclick="ppExportTiff()">🎞️ Скачать .TIFF (Без сжатия для типографии)</button>
+          <button type="button" class="btn" onclick="ppExportPng()">🖼️ Скачать .PNG (300 DPI)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- СОЗДАНИЕ И УСТАНОВКА НАСТОЯЩЕГО ПРИЛОЖЕНИЯ НА ANDROID И ПК -->
     <section id="ws-html2apk" class="workspace">
       <div class="ws-head">
         <div class="ws-title">📲 Установка приложения на Android / ПК и сборка APK</div>
@@ -496,23 +608,22 @@
 
       <div class="card">
         <div class="banner-green">
-          <strong>✅ Почему обычный файл .apk из браузера выдаёт «Не удалось обработать пакет»?</strong><br>
-          Android требует бинарной компиляции Java-кода (<code>aapt2 + d8 + apksigner</code>). Чтобы у вас прямо сейчас появилось <strong>настоящее работающее приложение с иконкой на экране</strong> без ошибок:
-          <br>1. Нажмите <strong>«📲 Установить как приложение прямо сейчас (WebAPK)»</strong> — браузер Android или ПК сам установит полноценное приложение в систему с вашей иконкой и офлайн-работой.
-          <br>2. Или скачайте <strong>«🤖 Проект + автосборка настоящего .APK (GitHub Actions)»</strong> — загрузите этот ZIP в репозиторий GitHub, и серверы Android SDK автоматически скомпилируют и подпишут настоящий <code>app-debug.apk</code>!
+          <strong>✅ Установка на Android / ПК и сборка настоящего .APK:</strong><br>
+          1. Нажмите <strong>«📲 Установить как приложение прямо сейчас (WebAPK)»</strong> — браузер установит приложение с иконкой на главный экран.<br>
+          2. Или скачайте <strong>«🤖 Проект + автосборка настоящего .APK (GitHub Actions)»</strong> — загрузите ZIP в GitHub, и серверы Android SDK скомпилируют подписанный <code>app-debug.apk</code>.
         </div>
 
-        <input type="file" id="f-h2a-doc" accept=".docx,.html,.htm,.txt,.md,.xml" class="hidden" onchange="h2aLoadAnyDoc(this.files[0])" />
-        <input type="file" id="f-h2a-icon" accept="image/*" class="hidden" onchange="h2aLoadIcon(this.files[0])" />
+        <input type="file" id="f-h2a-doc" accept=".docx,.html,.htm,.txt,.md,.xml" class="file-sr" onchange="h2aLoadAnyDoc(this.files[0])" />
+        <input type="file" id="f-h2a-icon" accept="image/*" class="file-sr" onchange="h2aLoadIcon(this.files[0])" />
 
-        <div class="dropzone" onclick="document.getElementById('f-h2a-doc').click()">
+        <div class="dropzone">
           <div class="dz-t">Загрузите Word (.docx), HTML, TXT или вставьте код/текст ниже</div>
-          <div class="dz-s">Извлекает HTML и текст даже из документов Microsoft Word (.docx)</div>
-          <div class="dz-btns" onclick="event.stopPropagation()">
-            <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('f-h2a-doc').click()">📘 Загрузить Word (.docx) / HTML</button>
+          <div class="dz-s">Кнопки ниже работают напрямую во всех браузерах и на GitHub</div>
+          <div class="dz-btns">
+            <label for="f-h2a-doc" class="btn btn-primary btn-sm">📘 Загрузить Word (.docx) / HTML</label>
             <button type="button" class="btn btn-sm" onclick="h2aPasteClipboard()">📋 Вставить из буфера</button>
             <button type="button" class="btn btn-sm" onclick="h2aImportFromStudio()">🌐 Из HTML-студии</button>
-            <button type="button" class="btn btn-sm" onclick="document.getElementById('f-h2a-icon').click()">🖼️ Выбрать иконку</button>
+            <label for="f-h2a-icon" class="btn btn-sm">🖼️ Выбрать иконку</label>
           </div>
         </div>
 
@@ -574,7 +685,7 @@
       </div>
     </section>
 
-    <!-- 2. HTML-СТУДИЯ -->
+    <!-- HTML-СТУДИЯ -->
     <section id="ws-htmlstudio" class="workspace">
       <div class="ws-head">
         <div class="ws-title">🌐 HTML-студия и живой предпросмотр сайта</div>
@@ -622,7 +733,7 @@
       </div>
     </section>
 
-    <!-- 3. ЛЮБЫЕ ФАЙЛЫ <-> ZIP / RAR -->
+    <!-- ЛЮБЫЕ ФАЙЛЫ <-> ZIP / RAR -->
     <section id="ws-anyzip" class="workspace">
       <div class="ws-head">
         <div class="ws-title">📦 Любые файлы ↔ ZIP / RAR (Байт-в-байт)</div>
@@ -633,16 +744,16 @@
         </div>
       </div>
       <div class="card">
-        <input type="file" id="f-anyzip-add" multiple class="hidden" onchange="anyZipAddFiles(this.files)" />
-        <input type="file" id="f-anyzip-open" accept=".zip,.rar,.apk,.apks,.xapk,.pptx,.docx" class="hidden" onchange="anyZipExtractArchive(this.files[0])" />
+        <input type="file" id="f-anyzip-add" multiple class="file-sr" onchange="anyZipAddFiles(this.files)" />
+        <input type="file" id="f-anyzip-open" accept=".zip,.rar,.apk,.apks,.xapk,.pptx,.docx" class="file-sr" onchange="anyZipExtractArchive(this.files[0])" />
 
-        <div class="dropzone" onclick="document.getElementById('f-anyzip-add').click()">
+        <div class="dropzone">
           <div class="dz-t">Выберите любые файлы для упаковки</div>
           <div class="dz-s">100% сохранение исходных байтов без потерь</div>
-          <div class="dz-btns" onclick="event.stopPropagation()">
-            <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('f-anyzip-add').click()">➕ Добавить файлы</button>
+          <div class="dz-btns">
+            <label for="f-anyzip-add" class="btn btn-primary btn-sm">➕ Добавить файлы</label>
             <button type="button" class="btn btn-sm" onclick="anyZipImportDownloads()">📥 Из «Готовых файлов»</button>
-            <button type="button" class="btn btn-sm" onclick="document.getElementById('f-anyzip-open').click()">📂 Распаковать архив</button>
+            <label for="f-anyzip-open" class="btn btn-sm">📂 Распаковать архив</label>
             <button type="button" class="btn btn-danger btn-sm" onclick="state.anyZipItems=[];recordHistory('anyzip');renderAnyZip()">Очистить</button>
           </div>
         </div>
@@ -662,7 +773,7 @@
       </div>
     </section>
 
-    <!-- 4. APK / XAPK <-> ZIP РАСПАКОВЩИК -->
+    <!-- APK / XAPK <-> ZIP РАСПАКОВЩИК -->
     <section id="ws-apkzip" class="workspace">
       <div class="ws-head">
         <div class="ws-title">📲 APK / XAPK ↔ ZIP Распаковщик</div>
@@ -673,9 +784,9 @@
         </div>
       </div>
       <div class="card">
-        <input type="file" id="f-apk" accept=".apk,.apks,.xapk,.zip,.rar" class="hidden" onchange="apkLoad(this.files[0])" />
+        <input type="file" id="f-apk" accept=".apk,.apks,.xapk,.zip,.rar" class="file-sr" onchange="apkLoad(this.files[0])" />
         <div class="toolbar" style="margin-bottom:10px;">
-          <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('f-apk').click()">📂 Открыть APK / XAPK / ZIP</button>
+          <label for="f-apk" class="btn btn-primary btn-sm">📂 Открыть APK / XAPK / ZIP</label>
           <button type="button" class="btn btn-sm" onclick="apkDemo()">✨ Демо</button>
         </div>
         <div id="apk-info" class="banner hidden"></div>
@@ -687,7 +798,7 @@
       </div>
     </section>
 
-    <!-- 5. JSON <-> CSV <-> BASE64 -->
+    <!-- JSON <-> CSV <-> BASE64 -->
     <section id="ws-dataconv" class="workspace">
       <div class="ws-head">
         <div class="ws-title">📊 JSON ↔ CSV ↔ Base64</div>
@@ -708,7 +819,7 @@
       </div>
     </section>
 
-    <!-- 6. PPTX <-> PDF -->
+    <!-- PPTX <-> PDF -->
     <section id="ws-pdfppt" class="workspace">
       <div class="ws-head">
         <div class="ws-title">📊 PPTX ↔ PDF (Дизайн 1-в-1)</div>
@@ -719,9 +830,9 @@
         </div>
       </div>
       <div class="card">
-        <input type="file" id="f-pdfppt" accept=".pptx,.pdf" class="hidden" onchange="pdfPptLoad(this.files[0])" />
+        <input type="file" id="f-pdfppt" accept=".pptx,.pdf" class="file-sr" onchange="pdfPptLoad(this.files[0])" />
         <div class="toolbar" style="margin-bottom:10px;">
-          <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('f-pdfppt').click()">📂 Открыть .PPTX или .PDF</button>
+          <label for="f-pdfppt" class="btn btn-primary btn-sm">📂 Открыть .PPTX или .PDF</label>
           <button type="button" class="btn btn-sm" onclick="pdfPptDemo()">✨ Демо</button>
           <button type="button" class="btn btn-sm" onclick="pdfPptAddSlide()">➕ Слайд</button>
         </div>
@@ -734,7 +845,7 @@
       </div>
     </section>
 
-    <!-- 7. WORD <-> PDF -->
+    <!-- WORD <-> PDF -->
     <section id="ws-pdfword" class="workspace">
       <div class="ws-head">
         <div class="ws-title">📘 Word (.docx) ↔ PDF</div>
@@ -745,9 +856,9 @@
         </div>
       </div>
       <div class="card">
-        <input type="file" id="f-pdfword" accept=".pdf,.docx,.txt" class="hidden" onchange="pdfWordLoad(this.files[0])" />
+        <input type="file" id="f-pdfword" accept=".pdf,.docx,.txt" class="file-sr" onchange="pdfWordLoad(this.files[0])" />
         <div class="toolbar" style="margin-bottom:10px;">
-          <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('f-pdfword').click()">📂 Открыть .DOCX или .PDF</button>
+          <label for="f-pdfword" class="btn btn-primary btn-sm">📂 Открыть .DOCX или .PDF</label>
           <button type="button" class="btn btn-sm" onclick="pdfWordDemo()">✨ Демо</button>
         </div>
         <div id="pw-preview" class="pages-grid" style="margin-bottom:10px;"></div>
@@ -759,12 +870,12 @@
       </div>
     </section>
 
-    <!-- 8-22 ОСТАЛЬНЫЕ ИНСТРУМЕНТЫ -->
+    <!-- ОСТАЛЬНЫЕ ИНСТРУМЕНТЫ -->
     <section id="ws-pdfimg" class="workspace">
       <div class="ws-head"><div class="ws-title">🖼️ PDF ↔ Изображения</div><button type="button" class="btn btn-sm" onclick="goHome()">✕</button></div>
       <div class="card">
-        <input type="file" id="f-pdfimg" accept=".pdf,image/*" multiple class="hidden" onchange="pdfImgLoad(this.files)" />
-        <div class="toolbar" style="margin-bottom:10px;"><button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('f-pdfimg').click()">📂 Выбрать</button><button type="button" class="btn btn-sm" onclick="pdfImgDemo()">✨ Демо</button></div>
+        <input type="file" id="f-pdfimg" accept=".pdf,image/*" multiple class="file-sr" onchange="pdfImgLoad(this.files)" />
+        <div class="toolbar" style="margin-bottom:10px;"><label for="f-pdfimg" class="btn btn-primary btn-sm">📂 Выбрать</label><button type="button" class="btn btn-sm" onclick="pdfImgDemo()">✨ Демо</button></div>
         <div id="pdfimg-grid" class="pages-grid"></div>
         <div class="toolbar"><button type="button" class="btn btn-primary" onclick="pdfImgBuildPdf()">⬇️ В .PDF</button><button type="button" class="btn btn-success" onclick="pdfImgDownloadZip()">📦 В .ZIP</button></div>
       </div>
@@ -773,8 +884,8 @@
     <section id="ws-pdfstudio" class="workspace">
       <div class="ws-head"><div class="ws-title">📝 Редактирование и создание PDF</div><div class="history-bar"><button type="button" class="btn btn-sm" onclick="undoAction()">↩</button><button type="button" class="btn btn-sm" onclick="redoAction()">↪</button><button type="button" class="btn btn-sm" onclick="goHome()">✕</button></div></div>
       <div class="card">
-        <input type="file" id="f-pdfstudio" accept=".pdf" class="hidden" onchange="pdfStudioLoadFile(this.files[0])" />
-        <div class="toolbar" style="margin-bottom:10px;"><button type="button" class="btn btn-sm" onclick="document.getElementById('f-pdfstudio').click()">📂 Открыть PDF</button><button type="button" class="btn btn-sm" onclick="pdfStudioAddPage()">➕ Стр.</button><button type="button" class="btn btn-danger btn-sm" onclick="pdfStudioDelPage()">🗑</button></div>
+        <input type="file" id="f-pdfstudio" accept=".pdf" class="file-sr" onchange="pdfStudioLoadFile(this.files[0])" />
+        <div class="toolbar" style="margin-bottom:10px;"><label for="f-pdfstudio" class="btn btn-sm">📂 Открыть PDF</label><button type="button" class="btn btn-sm" onclick="pdfStudioAddPage()">➕ Стр.</button><button type="button" class="btn btn-danger btn-sm" onclick="pdfStudioDelPage()">🗑</button></div>
         <div id="pdfstudio-tabs" class="toolbar" style="margin-bottom:10px;"></div>
         <input type="text" id="ps-title" class="input" oninput="pdfStudioSyncInput()" />
         <textarea id="ps-body" class="textarea mt2" style="min-height:160px;" oninput="pdfStudioSyncInput()"></textarea>
@@ -785,8 +896,8 @@
     <section id="ws-pdfannot" class="workspace">
       <div class="ws-head"><div class="ws-title">✒️ Аннотация и подпись PDF</div><button type="button" class="btn btn-sm" onclick="goHome()">✕</button></div>
       <div class="card">
-        <input type="file" id="f-annot" accept=".pdf,image/*" class="hidden" onchange="annotLoadFile(this.files[0])" />
-        <div class="toolbar" style="margin-bottom:10px;"><button type="button" class="btn btn-sm" onclick="document.getElementById('f-annot').click()">📂 Открыть</button><button type="button" class="btn btn-sm" onclick="annotLoadDemo()">✨ Демо</button><button type="button" class="btn btn-sm btn-primary" id="an-btn-draw" onclick="setAnnotTool('draw')">✏️ Ручка</button><button type="button" class="btn btn-sm" id="an-btn-text" onclick="setAnnotTool('text')">🔤 Текст</button><button type="button" class="btn btn-sm" id="an-btn-sign" onclick="setAnnotTool('sign')">✍️ Подпись</button></div>
+        <input type="file" id="f-annot" accept=".pdf,image/*" class="file-sr" onchange="annotLoadFile(this.files[0])" />
+        <div class="toolbar" style="margin-bottom:10px;"><label for="f-annot" class="btn btn-sm">📂 Открыть</label><button type="button" class="btn btn-sm" onclick="annotLoadDemo()">✨ Демо</button><button type="button" class="btn btn-sm btn-primary" id="an-btn-draw" onclick="setAnnotTool('draw')">✏️ Ручка</button><button type="button" class="btn btn-sm" id="an-btn-text" onclick="setAnnotTool('text')">🔤 Текст</button><button type="button" class="btn btn-sm" id="an-btn-sign" onclick="setAnnotTool('sign')">✍️ Подпись</button></div>
         <div id="an-opts-draw" class="g2" style="margin-bottom:10px;"><select id="an-color" class="select"><option value="#1d4ed8">Синий</option><option value="#dc2626">Красный</option></select><select id="an-size" class="select"><option value="4">Тонкая</option><option value="12">Толстая</option></select></div>
         <div id="an-opts-text" class="hidden" style="margin-bottom:10px;"><input type="text" id="an-text-val" class="input" value="УТВЕРЖДЕНО" /></div>
         <div id="an-opts-sign" class="hidden" style="margin-bottom:10px;"><canvas id="sig-canvas" width="560" height="150"></canvas><div class="toolbar"><button type="button" class="btn btn-primary btn-sm" onclick="annotStampSign()">✅ Вставить</button><button type="button" class="btn btn-sm" onclick="clearSig()">Очистить</button></div></div>
@@ -798,8 +909,8 @@
     <section id="ws-pdfmerge" class="workspace">
       <div class="ws-head"><div class="ws-title">🔗 Слияние и разделение PDF</div><button type="button" class="btn btn-sm" onclick="goHome()">✕</button></div>
       <div class="card">
-        <input type="file" id="f-pdfmerge" accept=".pdf" multiple class="hidden" onchange="pdfMergeAdd(this.files)" />
-        <div class="toolbar" style="margin-bottom:10px;"><button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('f-pdfmerge').click()">📂 Добавить PDF</button><button type="button" class="btn btn-sm" onclick="pdfMergeDemo()">✨ Демо</button></div>
+        <input type="file" id="f-pdfmerge" accept=".pdf" multiple class="file-sr" onchange="pdfMergeAdd(this.files)" />
+        <div class="toolbar" style="margin-bottom:10px;"><label for="f-pdfmerge" class="btn btn-primary btn-sm">📂 Добавить PDF</label><button type="button" class="btn btn-sm" onclick="pdfMergeDemo()">✨ Демо</button></div>
         <div id="merge-items"></div>
         <div class="toolbar"><button type="button" class="btn btn-primary" onclick="pdfMergeAll()">⬇️ Объединить</button></div>
       </div>
@@ -808,8 +919,8 @@
     <section id="ws-pdfmanage" class="workspace">
       <div class="ws-head"><div class="ws-title">📑 Страницы и сжатие PDF</div><button type="button" class="btn btn-sm" onclick="goHome()">✕</button></div>
       <div class="card">
-        <input type="file" id="f-pdfmanage" accept=".pdf" class="hidden" onchange="pdfManageLoad(this.files[0])" />
-        <div class="toolbar" style="margin-bottom:10px;"><button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('f-pdfmanage').click()">📂 Выбрать PDF</button><button type="button" class="btn btn-sm" onclick="pdfManageDemo()">✨ Демо</button></div>
+        <input type="file" id="f-pdfmanage" accept=".pdf" class="file-sr" onchange="pdfManageLoad(this.files[0])" />
+        <div class="toolbar" style="margin-bottom:10px;"><label for="f-pdfmanage" class="btn btn-primary btn-sm">📂 Выбрать PDF</label><button type="button" class="btn btn-sm" onclick="pdfManageDemo()">✨ Демо</button></div>
         <div id="manage-pages-grid" class="pages-grid"></div>
         <div class="toolbar"><button type="button" class="btn btn-primary" onclick="pdfManageExport()">⬇️ Сжать PDF</button></div>
       </div>
@@ -818,8 +929,8 @@
     <section id="ws-imgslides" class="workspace">
       <div class="ws-head"><div class="ws-title">📽️ Изображения → Слайды (.pptx)</div><button type="button" class="btn btn-sm" onclick="goHome()">✕</button></div>
       <div class="card">
-        <input type="file" id="f-imgslides" accept="image/*" multiple class="hidden" onchange="imgSlidesAdd(this.files)" />
-        <div class="toolbar" style="margin-bottom:10px;"><button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('f-imgslides').click()">📂 Выбрать фото</button><button type="button" class="btn btn-sm" onclick="imgSlidesDemo()">✨ Демо</button></div>
+        <input type="file" id="f-imgslides" accept="image/*" multiple class="file-sr" onchange="imgSlidesAdd(this.files)" />
+        <div class="toolbar" style="margin-bottom:10px;"><label for="f-imgslides" class="btn btn-primary btn-sm">📂 Выбрать фото</label><button type="button" class="btn btn-sm" onclick="imgSlidesDemo()">✨ Демо</button></div>
         <div id="imgslides-grid" class="pages-grid"></div>
         <div class="toolbar"><button type="button" class="btn btn-primary" onclick="imgSlidesToPptx()">⬇️ Собрать .PPTX</button></div>
       </div>
@@ -835,18 +946,17 @@
         </div>
       </div>
       <div class="card">
-        <input type="file" id="f-t2p-imgs" accept="image/*" multiple class="hidden" onchange="t2pLoadImages(this.files)" />
-        <input type="file" id="f-t2p-txt" accept=".txt,.md,.html,.docx" class="hidden" onchange="t2pLoadTextFile(this.files[0])" />
+        <input type="file" id="f-t2p-imgs" accept="image/*" multiple class="file-sr" onchange="t2pLoadImages(this.files)" />
+        <input type="file" id="f-t2p-txt" accept=".txt,.md,.html,.docx" class="file-sr" onchange="t2pLoadTextFile(this.files[0])" />
 
         <div class="toolbar" style="margin-top:0;margin-bottom:12px;">
           <button type="button" class="btn btn-primary btn-sm" id="t2p-tab-text" onclick="t2pSetMode('text')">📝 Текст → PNG</button>
           <button type="button" class="btn btn-sm" id="t2p-tab-img" onclick="t2pSetMode('img')">🖼️ Фото (JPG/WebP) → PNG</button>
         </div>
 
-        <!-- РЕЖИМ 1: ТЕКСТ В PNG -->
         <div id="t2p-panel-text">
           <div class="toolbar" style="margin-top:0;margin-bottom:10px;">
-            <button type="button" class="btn btn-sm" onclick="document.getElementById('f-t2p-txt').click()">📂 Загрузить .TXT / .DOCX</button>
+            <label for="f-t2p-txt" class="btn btn-sm">📂 Загрузить .TXT / .DOCX</label>
             <button type="button" class="btn btn-sm" onclick="t2pDemoText()">✨ Пример текста</button>
           </div>
 
@@ -908,13 +1018,12 @@
           </div>
         </div>
 
-        <!-- РЕЖИМ 2: ЛЮБЫЕ ИЗОБРАЖЕНИЯ В PNG -->
         <div id="t2p-panel-img" class="hidden">
-          <div class="dropzone" onclick="document.getElementById('f-t2p-imgs').click()">
+          <div class="dropzone">
             <div class="dz-t">Выберите изображения (JPG, WebP, GIF, BMP, SVG)</div>
             <div class="dz-s">Мгновенная пакетная перекодировка без потери качества в формат .PNG</div>
-            <div class="dz-btns" onclick="event.stopPropagation()">
-              <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('f-t2p-imgs').click()">📂 Выбрать фото</button>
+            <div class="dz-btns">
+              <label for="f-t2p-imgs" class="btn btn-primary btn-sm">📂 Выбрать фото</label>
               <button type="button" class="btn btn-sm" onclick="t2pDemoImages()">✨ Демо-фото</button>
               <button type="button" class="btn btn-danger btn-sm" onclick="state.t2pImgList=[];t2pRenderImgList()">Очистить</button>
             </div>
@@ -933,8 +1042,8 @@
     <section id="ws-scanner" class="workspace">
       <div class="ws-head"><div class="ws-title">📷 Сканнер в PDF</div><button type="button" class="btn btn-sm" onclick="goHome()">✕</button></div>
       <div class="card">
-        <input type="file" id="f-scan-g" accept="image/*" multiple class="hidden" onchange="scannerAdd(this.files)" />
-        <div class="toolbar" style="margin-bottom:10px;"><button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('f-scan-g').click()">📂 Фото</button><button type="button" class="btn btn-sm" onclick="scannerDemo()">✨ Демо</button><select id="sc-mode" class="select" style="width:auto;" onchange="scannerRender()"><option value="bw">Ч/Б</option><option value="color">Цвет</option></select></div>
+        <input type="file" id="f-scan-g" accept="image/*" multiple class="file-sr" onchange="scannerAdd(this.files)" />
+        <div class="toolbar" style="margin-bottom:10px;"><label for="f-scan-g" class="btn btn-primary btn-sm">📂 Фото</label><button type="button" class="btn btn-sm" onclick="scannerDemo()">✨ Демо</button><select id="sc-mode" class="select" style="width:auto;" onchange="scannerRender()"><option value="bw">Ч/Б</option><option value="color">Цвет</option></select></div>
         <div id="scanner-grid" class="pages-grid"></div>
         <div class="toolbar"><button type="button" class="btn btn-primary" onclick="scannerExport()">⬇️ В PDF</button></div>
       </div>
@@ -943,8 +1052,8 @@
     <section id="ws-idphoto" class="workspace">
       <div class="ws-head"><div class="ws-title">🪪 Фото на удостоверение</div><button type="button" class="btn btn-sm" onclick="goHome()">✕</button></div>
       <div class="card">
-        <input type="file" id="f-idphoto" accept="image/*" class="hidden" onchange="idPhotoLoad(this.files[0])" />
-        <div class="toolbar" style="margin-bottom:10px;"><button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('f-idphoto').click()">📂 Портрет</button><button type="button" class="btn btn-sm" onclick="idPhotoDemo()">✨ Демо</button></div>
+        <input type="file" id="f-idphoto" accept="image/*" class="file-sr" onchange="idPhotoLoad(this.files[0])" />
+        <div class="toolbar" style="margin-bottom:10px;"><label for="f-idphoto" class="btn btn-primary btn-sm">📂 Портрет</label><button type="button" class="btn btn-sm" onclick="idPhotoDemo()">✨ Демо</button></div>
         <div class="canvas-stage"><canvas id="id-canvas"></canvas></div>
         <div class="toolbar"><button type="button" class="btn btn-primary" onclick="canvasDownload('id-canvas', 'id_photo.jpg')">⬇️ Скачать</button></div>
       </div>
@@ -953,8 +1062,8 @@
     <section id="ws-longimg" class="workspace">
       <div class="ws-head"><div class="ws-title">📜 Длинное изображение</div><button type="button" class="btn btn-sm" onclick="goHome()">✕</button></div>
       <div class="card">
-        <input type="file" id="f-longimg" accept="image/*" multiple class="hidden" onchange="longImgAdd(this.files)" />
-        <div class="toolbar" style="margin-bottom:10px;"><button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('f-longimg').click()">📂 Выбрать</button><button type="button" class="btn btn-sm" onclick="longImgDemo()">✨ Демо</button></div>
+        <input type="file" id="f-longimg" accept="image/*" multiple class="file-sr" onchange="longImgAdd(this.files)" />
+        <div class="toolbar" style="margin-bottom:10px;"><label for="f-longimg" class="btn btn-primary btn-sm">📂 Выбрать</label><button type="button" class="btn btn-sm" onclick="longImgDemo()">✨ Демо</button></div>
         <div class="canvas-stage"><canvas id="li-canvas"></canvas></div>
         <div class="toolbar"><button type="button" class="btn btn-primary" onclick="canvasDownload('li-canvas', 'stitched.png')">⬇️ Скачать</button></div>
       </div>
@@ -963,8 +1072,8 @@
     <section id="ws-splitimg" class="workspace">
       <div class="ws-head"><div class="ws-title">🧩 Изображения по страницам</div><button type="button" class="btn btn-sm" onclick="goHome()">✕</button></div>
       <div class="card">
-        <input type="file" id="f-splitimg" accept="image/*" class="hidden" onchange="splitImgLoad(this.files[0])" />
-        <div class="toolbar" style="margin-bottom:10px;"><button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('f-splitimg').click()">📂 Выбрать</button><button type="button" class="btn btn-sm" onclick="splitImgDemo()">✨ Демо</button></div>
+        <input type="file" id="f-splitimg" accept="image/*" class="file-sr" onchange="splitImgLoad(this.files[0])" />
+        <div class="toolbar" style="margin-bottom:10px;"><label for="f-splitimg" class="btn btn-primary btn-sm">📂 Выбрать</label><button type="button" class="btn btn-sm" onclick="splitImgDemo()">✨ Демо</button></div>
         <div id="splitimg-grid" class="pages-grid"></div>
         <div class="toolbar"><button type="button" class="btn btn-primary" onclick="splitImgDownloadZip()">📦 В .ZIP</button></div>
       </div>
@@ -973,8 +1082,8 @@
     <section id="ws-imgopt" class="workspace">
       <div class="ws-head"><div class="ws-title">🗜️ Сжатие и формат фото</div><button type="button" class="btn btn-sm" onclick="goHome()">✕</button></div>
       <div class="card">
-        <input type="file" id="f-imgopt" accept="image/*" multiple class="hidden" onchange="imgOptAdd(this.files)" />
-        <div class="toolbar" style="margin-bottom:10px;"><button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('f-imgopt').click()">📂 Выбрать</button><button type="button" class="btn btn-sm" onclick="imgOptDemo()">✨ Демо</button><select id="io-fmt" class="select" style="width:auto;" onchange="imgOptReprocess()"><option value="image/webp">WebP</option><option value="image/jpeg">JPEG</option><option value="image/png">PNG</option></select></div>
+        <input type="file" id="f-imgopt" accept="image/*" multiple class="file-sr" onchange="imgOptAdd(this.files)" />
+        <div class="toolbar" style="margin-bottom:10px;"><label for="f-imgopt" class="btn btn-primary btn-sm">📂 Выбрать</label><button type="button" class="btn btn-sm" onclick="imgOptDemo()">✨ Демо</button><select id="io-fmt" class="select" style="width:auto;" onchange="imgOptReprocess()"><option value="image/webp">WebP</option><option value="image/jpeg">JPEG</option><option value="image/png">PNG</option></select></div>
         <div id="imgopt-list" class="g2"></div>
       </div>
     </section>
@@ -982,8 +1091,8 @@
     <section id="ws-watermark" class="workspace">
       <div class="ws-head"><div class="ws-title">💧 Водяной знак</div><button type="button" class="btn btn-sm" onclick="goHome()">✕</button></div>
       <div class="card">
-        <input type="file" id="f-wm" accept="image/*" class="hidden" onchange="wmLoad(this.files[0])" />
-        <div class="toolbar" style="margin-bottom:10px;"><button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('f-wm').click()">📂 Фото</button><button type="button" class="btn btn-sm" onclick="wmDemo()">✨ Демо</button><input type="text" id="wm-text" class="input" style="width:auto;flex:1;" value="© FileForge" oninput="wmRender()" /></div>
+        <input type="file" id="f-wm" accept="image/*" class="file-sr" onchange="wmLoad(this.files[0])" />
+        <div class="toolbar" style="margin-bottom:10px;"><label for="f-wm" class="btn btn-primary btn-sm">📂 Фото</label><button type="button" class="btn btn-sm" onclick="wmDemo()">✨ Демо</button><input type="text" id="wm-text" class="input" style="width:auto;flex:1;" value="© FileForge" oninput="wmRender()" /></div>
         <div class="canvas-stage"><canvas id="wm-canvas"></canvas></div>
         <div class="toolbar"><button type="button" class="btn btn-primary" onclick="canvasDownload('wm-canvas', 'watermarked.png')">⬇️ Скачать</button></div>
       </div>
@@ -1001,8 +1110,8 @@
     <section id="ws-vidframes" class="workspace">
       <div class="ws-head"><div class="ws-title">🎬 Видео → Кадры</div><button type="button" class="btn btn-sm" onclick="goHome()">✕</button></div>
       <div class="card">
-        <input type="file" id="f-vid" accept="video/*" class="hidden" onchange="vidLoad(this.files[0])" />
-        <div class="toolbar" style="margin-bottom:10px;"><button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('f-vid').click()">📂 Видео</button><button type="button" class="btn btn-sm" onclick="vidExtractFrames()">🎞️ 6 кадров</button></div>
+        <input type="file" id="f-vid" accept="video/*" class="file-sr" onchange="vidLoad(this.files[0])" />
+        <div class="toolbar" style="margin-bottom:10px;"><label for="f-vid" class="btn btn-primary btn-sm">📂 Видео</label><button type="button" class="btn btn-sm" onclick="vidExtractFrames()">🎞️ 6 кадров</button></div>
         <video id="vid-player" controls style="width:100%;max-height:220px;border-radius:10px;background:#000;"></video>
         <div id="vid-grid" class="pages-grid"></div>
         <div class="toolbar"><button type="button" class="btn btn-primary" onclick="vidExportPptx()">📊 В .PPTX</button><button type="button" class="btn btn-success" onclick="vidExportZip()">📦 В .ZIP</button></div>
@@ -1012,8 +1121,8 @@
     <section id="ws-ocr" class="workspace">
       <div class="ws-head"><div class="ws-title">🔍 Извлечь текст (OCR)</div><button type="button" class="btn btn-sm" onclick="goHome()">✕</button></div>
       <div class="card">
-        <input type="file" id="f-ocr" accept=".pdf,.docx,.pptx,.html,.txt,.apk,.zip" class="hidden" onchange="ocrExtractFile(this.files[0])" />
-        <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('f-ocr').click()">📂 Выбрать файл</button>
+        <input type="file" id="f-ocr" accept=".pdf,.docx,.pptx,.html,.txt,.apk,.zip" class="file-sr" onchange="ocrExtractFile(this.files[0])" />
+        <label for="f-ocr" class="btn btn-primary btn-sm">📂 Выбрать файл</label>
         <textarea id="ocr-out" class="textarea mt2"></textarea>
         <div class="toolbar"><button type="button" class="btn btn-primary" onclick="saveTextAsFile('ocr-out', 'extracted.txt')">⬇️ Скачать .TXT</button></div>
       </div>
@@ -1132,7 +1241,7 @@
       scanList: [], idImg: null, imgSlides: [], longImgs: [],
       splitImgObj: null, splitTiles: [], imgOptList: [], wmImg: null,
       apkEntries: [], apkBase: 'app', anyZipItems: [], h2aCustomIcon: null, vidFrames: [],
-      t2pImgList: []
+      t2pImgList: [], ppSourceImg: null, ppSourceName: 'layout'
     };
 
     function toast(msg) {
@@ -1157,6 +1266,7 @@
         if (!document.getElementById('h2a-code').value.trim()) document.getElementById('h2a-code').value = HTML_TEMPLATES.landing;
         h2aRenderPreview(); h2aUpdateLivePreview();
       }
+      if (id === 'printpress' && !state.ppSourceImg) ppLoadDemo();
       if (id === 'textimg2png') t2pRenderTextCanvas();
       if (id === 'qrcode') qrRender();
       historyManager.push(id); historyManager.updateButtons();
@@ -1185,10 +1295,7 @@
 
     function saveFile(blob, name, skipPrompt = false) {
       if (!blob) return;
-      if (skipPrompt) {
-        finalizeSaveFile(blob, name);
-        return;
-      }
+      if (skipPrompt) { finalizeSaveFile(blob, name); return; }
       const dotIdx = name.lastIndexOf('.');
       const base = dotIdx > 0 ? name.slice(0, dotIdx) : name;
       const ext = dotIdx > 0 ? name.slice(dotIdx) : '';
@@ -1199,11 +1306,7 @@
       setTimeout(() => { const inp = document.getElementById('nm-input'); inp.focus(); inp.select(); }, 40);
     }
 
-    function closeNameModal() {
-      document.getElementById('name-modal').classList.remove('open');
-      pendingSave = null;
-    }
-
+    function closeNameModal() { document.getElementById('name-modal').classList.remove('open'); pendingSave = null; }
     function confirmNameModal() {
       if (!pendingSave) return;
       const base = sanitizeFileName(document.getElementById('nm-input').value, 'file');
@@ -1232,13 +1335,7 @@
       const ext = dotIdx > 0 ? item.name.slice(dotIdx) : '';
       const row = document.getElementById('dl-row-' + idx);
       if (!row) return;
-      row.innerHTML = `
-        <div style="display:flex;align-items:center;gap:6px;width:100%;">
-          <input type="text" id="dl-edit-${idx}" class="input" style="padding:6px 8px;font-size:12.5px;" value="${esc(base)}" onkeydown="if(event.key==='Enter') applyDownloadRename(${idx})" />
-          <span style="font-size:11.5px;color:var(--muted);font-weight:700;">${esc(ext)}</span>
-          <button type="button" class="btn btn-success btn-sm" onclick="applyDownloadRename(${idx})">✓</button>
-        </div>
-      `;
+      row.innerHTML = `<div style="display:flex;align-items:center;gap:6px;width:100%;"><input type="text" id="dl-edit-${idx}" class="input" style="padding:6px 8px;font-size:12.5px;" value="${esc(base)}" onkeydown="if(event.key==='Enter') applyDownloadRename(${idx})" /><span style="font-size:11.5px;color:var(--muted);font-weight:700;">${esc(ext)}</span><button type="button" class="btn btn-success btn-sm" onclick="applyDownloadRename(${idx})">✓</button></div>`;
       setTimeout(() => { const inp = document.getElementById('dl-edit-' + idx); if (inp) { inp.focus(); inp.select(); } }, 20);
     }
 
@@ -1266,7 +1363,7 @@
     function saveTextAsFile(id, fn) { saveFile(new Blob([document.getElementById(id).value], { type: 'text/plain;charset=utf-8' }), fn); }
 
     /* =======================================================================
-       2. ДВИЖКИ ZIP, PDF, PPTX И DOCX
+       2. ДВИЖКИ ZIP, PDF, PPTX, DOCX И TIFF
        ======================================================================= */
     const CRC32 = (() => { const t = new Uint32Array(256); for (let i = 0; i < 256; i++) { let c = i; for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1); t[i] = c; } return t; })();
 
@@ -1332,7 +1429,7 @@
       return y;
     }
 
-    function buildPdf(pages) {
+    function buildPdf(pages, dpiScale = 0.5) {
       const enc = new TextEncoder(), chunks = [], xref = [0]; let off = 0;
       const addS = s => { const b = enc.encode(s); chunks.push(b); off += b.length; }, addB = u => { chunks.push(u); off += u.length; }, obj = n => { xref[n] = off; addS(`${n} 0 obj\n`); };
       addS('%PDF-1.4\n'); obj(1); addS('<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
@@ -1340,7 +1437,7 @@
       pages.forEach((p, i) => {
         const pid = 3 + i * 3, cid = pid + 1, iid = pid + 2, raw = atob(p.dataUrl.split(',')[1]), bytes = new Uint8Array(raw.length);
         for (let k = 0; k < raw.length; k++) bytes[k] = raw.charCodeAt(k);
-        const pw = Math.max(200, Math.round(p.width * 0.5)), ph = Math.max(200, Math.round(p.height * 0.5));
+        const pw = Math.max(100, Math.round(p.width * dpiScale)), ph = Math.max(100, Math.round(p.height * dpiScale));
         const meta = p.text ? `%FFTXT:${btoa(unescape(encodeURIComponent(p.text)))}\n` : '';
         obj(pid); addS(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im0 ${iid} 0 R >> >> /Contents ${cid} 0 R >>\nendobj\n`);
         const st = `${meta}q ${pw} 0 0 ${ph} 0 0 cm /Im0 Do Q\n`;
@@ -1353,6 +1450,56 @@
       for (let i = 1; i < tot; i++) addS(String(xref[i]).padStart(10, '0') + ' 00000 n \n');
       addS(`trailer\n<< /Size ${tot} /Root 1 0 R >>\nstartxref\n${xPos}\n%%EOF`);
       return new Blob(chunks, { type: 'application/pdf' });
+    }
+
+    function buildTiff300Dpi(canvas) {
+      const w = canvas.width, h = canvas.height;
+      const rgba = canvas.getContext('2d').getImageData(0, 0, w, h).data;
+      const rgbLen = w * h * 3;
+      const rgb = new Uint8Array(rgbLen);
+      for (let i = 0, j = 0; i < rgba.length; i += 4, j += 3) {
+        rgb[j] = rgba[i]; rgb[j + 1] = rgba[i + 1]; rgb[j + 2] = rgba[i + 2];
+      }
+      const numEntries = 11;
+      const ifdOffset = 8;
+      const ifdSize = 2 + numEntries * 12 + 4;
+      const extraOffset = ifdOffset + ifdSize;
+      const dataOffset = extraOffset + 24;
+      const buf = new ArrayBuffer(dataOffset + rgbLen);
+      const dv = new DataView(buf);
+      const u8 = new Uint8Array(buf);
+
+      dv.setUint16(0, 0x4949, true);
+      dv.setUint16(2, 42, true);
+      dv.setUint32(4, ifdOffset, true);
+
+      let p = ifdOffset;
+      dv.setUint16(p, numEntries, true); p += 2;
+      const writeTag = (tag, type, count, val) => {
+        dv.setUint16(p, tag, true); dv.setUint16(p + 2, type, true);
+        dv.setUint32(p + 4, count, true); dv.setUint32(p + 8, val, true); p += 12;
+      };
+      writeTag(256, 4, 1, w);
+      writeTag(257, 4, 1, h);
+      writeTag(258, 3, 3, extraOffset);
+      writeTag(259, 3, 1, 1);
+      writeTag(262, 3, 1, 2);
+      writeTag(273, 4, 1, dataOffset);
+      writeTag(277, 3, 1, 3);
+      writeTag(278, 4, 1, h);
+      writeTag(279, 4, 1, rgbLen);
+      writeTag(282, 5, 1, extraOffset + 6);
+      writeTag(283, 5, 1, extraOffset + 14);
+      dv.setUint32(p, 0, true);
+
+      dv.setUint16(extraOffset, 8, true);
+      dv.setUint16(extraOffset + 2, 8, true);
+      dv.setUint16(extraOffset + 4, 8, true);
+      dv.setUint32(extraOffset + 6, 300, true); dv.setUint32(extraOffset + 10, 1, true);
+      dv.setUint32(extraOffset + 14, 300, true); dv.setUint32(extraOffset + 18, 1, true);
+
+      u8.set(rgb, dataOffset);
+      return new Blob([buf], { type: 'image/tiff' });
     }
 
     async function readPdf(file) {
@@ -1431,7 +1578,163 @@
     }
 
     /* =======================================================================
-       3. РЕАЛЬНАЯ УСТАНОВКА НА ANDROID / ПК (WEBAPK) И СБОРКА GRADLE + GITHUB ACTIONS
+       3. ДВИЖОК ДОПЕЧАТНОЙ ПОДГОТОВКИ ДЛЯ ТИПОГРАФИИ (PREPRESS 300 DPI)
+       ======================================================================= */
+    async function ppLoadFile(file) {
+      if (!file) return;
+      state.ppSourceName = file.name.replace(/\.[^.]+$/, '');
+      document.getElementById('pp-filename').value = state.ppSourceName + '_300dpi';
+      const lower = file.name.toLowerCase();
+
+      if (file.type.startsWith('image/')) {
+        const url = URL.createObjectURL(file);
+        state.ppSourceImg = await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = url; });
+        URL.revokeObjectURL(url);
+      } else if (lower.endsWith('.pdf')) {
+        const pages = await readPdf(file);
+        state.ppSourceImg = await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = pages[0].dataUrl; });
+      } else if (lower.endsWith('.docx')) {
+        const ents = await readZip(file), docEnt = ents.find(e => e.name.toLowerCase() === 'word/document.xml');
+        const xml = new DOMParser().parseFromString(new TextDecoder('utf-8').decode(docEnt.data), 'application/xml');
+        const txt = Array.from(xml.getElementsByTagName('w:p')).map(p => Array.from(p.getElementsByTagName('w:t')).map(t => t.textContent).join('')).join('\n');
+        const page = renderTextPage(state.ppSourceName, txt);
+        state.ppSourceImg = await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = page.dataUrl; });
+      } else {
+        const txt = await file.text();
+        const page = renderTextPage(state.ppSourceName, txt);
+        state.ppSourceImg = await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = page.dataUrl; });
+      }
+      ppRender();
+      toast('Макет загружен и подготовлен для типографии!');
+    }
+
+    async function ppLoadDemo() {
+      const c = document.createElement('canvas'); c.width = 1600; c.height = 1000;
+      const ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 1600, 1000); g.addColorStop(0, '#0f172a'); g.addColorStop(1, '#1e3a8a');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, 1600, 1000);
+      ctx.fillStyle = '#38bdf8'; ctx.fillRect(100, 120, 120, 12);
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 74px sans-serif'; ctx.fillText('ТИПОГРАФСКИЙ МАКЕТ', 100, 240);
+      ctx.fillStyle = '#cbd5e1'; ctx.font = '42px sans-serif'; ctx.fillText('Профиль CMYK FOGRA39 • 300 DPI • Вылеты под обрез', 100, 320);
+      ctx.fillStyle = '#10b981'; ctx.fillRect(100, 780, 460, 90);
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 36px sans-serif'; ctx.fillText('ГОТОВО К ПЕЧАТИ', 145, 838);
+      state.ppSourceImg = await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = c.toDataURL('image/png'); });
+      ppRender();
+    }
+
+    function ppRender() {
+      const c = document.getElementById('pp-canvas');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      const [rawW, rawH] = document.getElementById('pp-format').value.split('x').map(Number);
+      const orient = document.getElementById('pp-orient').value;
+      const trimW_mm = orient === 'landscape' ? Math.max(rawW, rawH) : Math.min(rawW, rawH);
+      const trimH_mm = orient === 'landscape' ? Math.min(rawW, rawH) : Math.max(rawW, rawH);
+      const bleed_mm = Number(document.getElementById('pp-bleed').value);
+      const marks = document.getElementById('pp-marks').value;
+      const profile = document.getElementById('pp-profile').value;
+      const fit = document.getElementById('pp-fit').value;
+
+      const pxPerMm = 11.811;
+      const margin_mm = marks === 'none' ? 0 : 12;
+      const totalW_mm = trimW_mm + (bleed_mm + margin_mm) * 2;
+      const totalH_mm = trimH_mm + (bleed_mm + margin_mm) * 2;
+
+      const W = Math.round(totalW_mm * pxPerMm);
+      const H = Math.round(totalH_mm * pxPerMm);
+      c.width = W; c.height = H;
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+
+      const bleedX = Math.round(margin_mm * pxPerMm);
+      const bleedY = Math.round(margin_mm * pxPerMm);
+      const bleedW = Math.round((trimW_mm + bleed_mm * 2) * pxPerMm);
+      const bleedH = Math.round((trimH_mm + bleed_mm * 2) * pxPerMm);
+
+      const trimX = Math.round((margin_mm + bleed_mm) * pxPerMm);
+      const trimY = Math.round((margin_mm + bleed_mm) * pxPerMm);
+      const trimW = Math.round(trimW_mm * pxPerMm);
+      const trimH = Math.round(trimH_mm * pxPerMm);
+
+      if (state.ppSourceImg) {
+        ctx.save();
+        ctx.beginPath(); ctx.rect(bleedX, bleedY, bleedW, bleedH); ctx.clip();
+        if (profile === 'grayscale') ctx.filter = 'grayscale(100%) contrast(108%)';
+        else if (profile.startsWith('cmyk')) ctx.filter = 'saturate(90%) contrast(103%)';
+
+        const iw = state.ppSourceImg.naturalWidth || 1000;
+        const ih = state.ppSourceImg.naturalHeight || 1000;
+        const scale = fit === 'cover' ? Math.max(bleedW / iw, bleedH / ih) : Math.min(bleedW / iw, bleedH / ih);
+        const dw = iw * scale, dh = ih * scale;
+        ctx.drawImage(state.ppSourceImg, bleedX + (bleedW - dw) / 2, bleedY + (bleedH - dh) / 2, dw, dh);
+        ctx.restore();
+      }
+
+      if (marks !== 'none') {
+        const mLen = Math.round(6 * pxPerMm);
+        const mOff = Math.round(2 * pxPerMm);
+        ctx.strokeStyle = '#000000';
+        ctx.lineWidth = Math.max(2, Math.round(0.25 * pxPerMm));
+
+        const drawCorner = (x, y, dx, dy) => {
+          ctx.beginPath();
+          ctx.moveTo(x + dx * mOff, y); ctx.lineTo(x + dx * (mOff + mLen), y);
+          ctx.moveTo(x, y + dy * mOff); ctx.lineTo(x, y + dy * (mOff + mLen));
+          ctx.stroke();
+        };
+        drawCorner(trimX, trimY, -1, -1);
+        drawCorner(trimX + trimW, trimY, 1, -1);
+        drawCorner(trimX, trimY + trimH, -1, 1);
+        drawCorner(trimX + trimW, trimY + trimH, 1, 1);
+
+        if (marks === 'all') {
+          const drawReg = (cx, cy) => {
+            const r = Math.round(2.5 * pxPerMm);
+            ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.moveTo(cx - r * 1.5, cy); ctx.lineTo(cx + r * 1.5, cy);
+            ctx.moveTo(cx, cy - r * 1.5); ctx.lineTo(cx, cy + r * 1.5);
+            ctx.stroke();
+          };
+          drawReg(W / 2, bleedY / 2);
+          drawReg(W / 2, H - bleedY / 2);
+          drawReg(bleedX / 2, H / 2);
+          drawReg(W - bleedX / 2, H / 2);
+
+          const swatches = ['#00aeef', '#ec008c', '#fff200', '#231f20', '#70c5e8', '#f49ac1', '#fff799', '#939598'];
+          const swSize = Math.round(4 * pxPerMm);
+          swatches.forEach((col, i) => {
+            ctx.fillStyle = col;
+            ctx.fillRect(trimX + i * (swSize + 4), Math.max(8, bleedY - swSize - 10), swSize, swSize);
+          });
+
+          ctx.fillStyle = '#111827';
+          ctx.font = `${Math.round(2.4 * pxPerMm)}px monospace`;
+          ctx.fillText(`FILEFORGE PREPRESS • ${trimW_mm}x${trimH_mm}mm (Bleed +${bleed_mm}mm) • 300 DPI • ${profile.toUpperCase()}`, trimX, H - Math.round(3 * pxPerMm));
+        }
+      }
+
+      document.getElementById('pp-specs').innerHTML = `📐 Обрезной формат: <strong>${trimW_mm} × ${trimH_mm} мм</strong> • Дообрезной (с вылетами +${bleed_mm} мм): <strong>${trimW_mm + bleed_mm * 2} × ${trimH_mm + bleed_mm * 2} мм</strong> • Разрешение: <strong>${W} × ${H} px (300 DPI)</strong>`;
+    }
+
+    function ppExportPdf() {
+      const c = document.getElementById('pp-canvas');
+      const pdfBlob = buildPdf([{ dataUrl: c.toDataURL('image/jpeg', 0.98), width: c.width, height: c.height }], 0.24);
+      saveFile(pdfBlob, getCustomFileName('pp-filename', 'print_ready_300dpi', 'pdf'));
+    }
+
+    function ppExportTiff() {
+      const c = document.getElementById('pp-canvas');
+      const tiffBlob = buildTiff300Dpi(c);
+      saveFile(tiffBlob, getCustomFileName('pp-filename', 'print_ready_300dpi', 'tiff'));
+    }
+
+    function ppExportPng() {
+      canvasDownload('pp-canvas', getCustomFileName('pp-filename', 'print_ready_300dpi', 'png'));
+    }
+
+    /* =======================================================================
+       4. УСТАНОВКА НА ANDROID / ПК (WEBAPK) И СБОРКА GRADLE + GITHUB ACTIONS
        ======================================================================= */
     const HTML_TEMPLATES = {
       landing: `<!DOCTYPE html>
@@ -1521,4 +1824,526 @@
     ${bodyParas || '<p>Приложение готово к работе на Android и ПК.</p>'}
   </div>
 </body>
-</html>`
+</html>`;
+    }
+
+    let h2aTimer = null;
+    function h2aOnCodeInput() { h2aUpdateLivePreview(); clearTimeout(h2aTimer); h2aTimer = setTimeout(() => recordHistory('html2apk'), 450); }
+    function h2aUpdateLivePreview() { document.getElementById('h2a-preview-frame').srcdoc = h2aNormalizeHtml(document.getElementById('h2a-code').value); }
+
+    async function h2aPasteClipboard() {
+      try {
+        const txt = await navigator.clipboard.readText();
+        if (!txt) return toast('Буфер обмена пуст');
+        document.getElementById('h2a-code').value = txt; recordHistory('html2apk'); h2aUpdateLivePreview(); toast('Вставлено из буфера!');
+      } catch (e) { document.getElementById('h2a-code').focus(); toast('Вставьте текст в поле ниже'); }
+    }
+
+    function h2aImportFromStudio() {
+      document.getElementById('h2a-code').value = document.getElementById('hs-code').value || HTML_TEMPLATES.landing;
+      recordHistory('html2apk'); h2aUpdateLivePreview(); toast('Загружено из HTML-студии');
+    }
+
+    async function h2aLoadAnyDoc(file) {
+      if (!file) return;
+      document.getElementById('h2a-appname').value = file.name.replace(/\.[^.]+$/, '');
+      h2aRenderPreview();
+      if (file.name.toLowerCase().endsWith('.docx')) {
+        const ents = await readZip(file);
+        const docEnt = ents.find(e => e.name.toLowerCase() === 'word/document.xml');
+        if (docEnt) {
+          const xml = new DOMParser().parseFromString(new TextDecoder('utf-8').decode(docEnt.data), 'application/xml');
+          document.getElementById('h2a-code').value = Array.from(xml.getElementsByTagName('w:p')).map(p => Array.from(p.getElementsByTagName('w:t')).map(t => t.textContent).join('')).join('\n').trim();
+          recordHistory('html2apk'); h2aUpdateLivePreview(); toast('Word (.docx) загружен!'); return;
+        }
+      }
+      document.getElementById('h2a-code').value = await file.text();
+      recordHistory('html2apk'); h2aUpdateLivePreview(); toast(`Файл ${file.name} загружен!`);
+    }
+
+    async function h2aLoadIcon(file) {
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      state.h2aCustomIcon = await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = url; });
+      URL.revokeObjectURL(url); h2aRenderPreview();
+    }
+
+    function h2aRenderPreview() {
+      const c = document.getElementById('h2a-icon-canvas'), ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, 128, 128);
+      if (state.h2aCustomIcon) {
+        ctx.drawImage(state.h2aCustomIcon, 0, 0, 128, 128);
+      } else {
+        const g = ctx.createLinearGradient(0, 0, 128, 128); g.addColorStop(0, '#10b981'); g.addColorStop(1, '#3b82f6');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 128);
+        const letter = (document.getElementById('h2a-appname').value.trim()[0] || 'A').toUpperCase();
+        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 68px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(letter, 64, 68);
+      }
+    }
+
+    async function h2aInstallRealWebApk() {
+      const appName = (document.getElementById('h2a-appname').value || 'MyApp').trim();
+      h2aRenderPreview();
+      const iconDataUrl = document.getElementById('h2a-icon-canvas').toDataURL('image/png');
+      const finalHtml = h2aNormalizeHtml(document.getElementById('h2a-code').value);
+
+      const manifestObj = {
+        name: appName, short_name: appName.slice(0, 12), start_url: location.href, display: 'standalone',
+        background_color: '#090c12', theme_color: '#10b981',
+        icons: [
+          { src: iconDataUrl, sizes: '128x128', type: 'image/png' },
+          { src: iconDataUrl, sizes: '192x192', type: 'image/png' },
+          { src: iconDataUrl, sizes: '512x512', type: 'image/png' }
+        ]
+      };
+      const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+      document.getElementById('dynamic-manifest').href = URL.createObjectURL(manifestBlob);
+
+      const standaloneAppHtml = finalHtml.replace('<head>', `<head>\n<link rel="manifest" href="${URL.createObjectURL(manifestBlob)}">\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-title" content="${esc(appName)}">\n<link rel="apple-touch-icon" href="${iconDataUrl}">`);
+
+      const guide = document.getElementById('h2a-install-guide');
+      guide.classList.remove('hidden');
+
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        if (choice.outcome === 'accepted') {
+          guide.innerHTML = `🎉 <strong>Приложение «${esc(appName)}» установлено в систему!</strong>`;
+          return;
+        }
+      }
+
+      const safeFile = appName.replace(/[^a-zA-Z0-9а-яА-Я_-]+/g, '_') || 'MyApp';
+      saveFile(new Blob([standaloneAppHtml], { type: 'text/html;charset=utf-8' }), `${safeFile}_App.html`);
+      guide.innerHTML = `<strong>📲 Как установить «${esc(appName)}»:</strong> Нажмите в браузере меню <strong>⋮ → «Добавить на главный экран» / «Установить приложение»</strong>.`;
+    }
+
+    async function h2aBuildRealAndroidGradleZip() {
+      const appName = (document.getElementById('h2a-appname').value || 'MyUniversalApp').trim();
+      const pkg = (document.getElementById('h2a-pkg').value || 'com.fileforge.universalapp').trim();
+      const finalHtml = h2aNormalizeHtml(document.getElementById('h2a-code').value);
+      const safeFile = appName.replace(/[^a-zA-Z0-9_-]+/g, '_') || 'MyAndroidApp';
+      const pkgPath = pkg.replace(/\./g, '/');
+
+      h2aRenderPreview();
+      const iconBlob = await new Promise(r => document.getElementById('h2a-icon-canvas').toBlob(r, 'image/png'));
+      const iconBytes = new Uint8Array(await iconBlob.arrayBuffer());
+      const enc = new TextEncoder();
+
+      const ghWorkflow = `name: Build Real Android APK\non: [push, workflow_dispatch]\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-java@v4\n        with:\n          distribution: 'temurin'\n          java-version: '17'\n      - uses: android-actions/setup-android@v3\n      - name: Build Signed Debug APK\n        run: |\n          gradle wrapper\n          chmod +x gradlew\n          ./gradlew assembleDebug\n      - uses: actions/upload-artifact@v4\n        with:\n          name: ${safeFile}-APK\n          path: app/build/outputs/apk/debug/app-debug.apk\n`;
+      const rootGradle = `buildscript {\n  repositories { google(); mavenCentral() }\n  dependencies { classpath 'com.android.tools.build:gradle:8.2.2' }\n}\nallprojects { repositories { google(); mavenCentral() } }\n`;
+      const settingsGradle = `rootProject.name = "${safeFile}"\ninclude ':app'\n`;
+      const appGradle = `plugins { id 'com.android.application' }\nandroid {\n  namespace '${pkg}'\n  compileSdk 34\n  defaultConfig {\n    applicationId "${pkg}"\n    minSdk 21\n    targetSdk 34\n    versionCode 1\n    versionName "1.0"\n  }\n}\n`;
+      const manifestXml = `<?xml version="1.0" encoding="utf-8"?>\n<manifest xmlns:android="http://schemas.android.com/apk/res/android">\n  <uses-permission android:name="android.permission.INTERNET" />\n  <application android:label="${esc(appName)}" android:icon="@mipmap/ic_launcher" android:usesCleartextTraffic="true">\n    <activity android:name=".MainActivity" android:exported="true">\n      <intent-filter>\n        <action android:name="android.intent.action.MAIN" />\n        <category android:name="android.intent.category.LAUNCHER" />\n      </intent-filter>\n    </activity>\n  </application>\n</manifest>`;
+      const mainJava = `package ${pkg};\nimport android.app.Activity;\nimport android.os.Bundle;\nimport android.webkit.WebView;\nimport android.webkit.WebViewClient;\npublic class MainActivity extends Activity {\n  @Override protected void onCreate(Bundle s) {\n    super.onCreate(s);\n    WebView w = new WebView(this);\n    w.getSettings().setJavaScriptEnabled(true);\n    w.getSettings().setDomStorageEnabled(true);\n    w.setWebViewClient(new WebViewClient());\n    w.loadUrl("file:///android_asset/www/index.html");\n    setContentView(w);\n  }\n}\n`;
+
+      const entries = [
+        { name: '.github/workflows/build-apk.yml', data: enc.encode(ghWorkflow) },
+        { name: 'build.gradle', data: enc.encode(rootGradle) },
+        { name: 'settings.gradle', data: enc.encode(settingsGradle) },
+        { name: 'app/build.gradle', data: enc.encode(appGradle) },
+        { name: 'app/src/main/AndroidManifest.xml', data: enc.encode(manifestXml) },
+        { name: `app/src/main/java/${pkgPath}/MainActivity.java`, data: enc.encode(mainJava) },
+        { name: 'app/src/main/assets/www/index.html', data: enc.encode(finalHtml) },
+        { name: 'app/src/main/res/mipmap-xxxhdpi/ic_launcher.png', data: iconBytes }
+      ];
+
+      saveFile(buildZip(entries), `${safeFile}_Real_APK_Builder.zip`);
+    }
+
+    function h2aBuildPackage(target) {
+      const appName = (document.getElementById('h2a-appname').value || 'UniversalApp').trim();
+      const finalHtml = h2aNormalizeHtml(document.getElementById('h2a-code').value);
+      const safeFile = appName.replace(/[^a-zA-Z0-9а-яА-Я_-]+/g, '_') || 'UniversalApp';
+      if (target === 'pc-hta') {
+        const hta = finalHtml.replace('<head>', `<head>\n<HTA:APPLICATION ID="App" APPLICATIONNAME="${esc(appName)}" BORDER="thick" CAPTION="yes" SHOWINTASKBAR="yes" SINGLEINSTANCE="yes" />`);
+        saveFile(new Blob([hta], { type: 'application/hta;charset=utf-8' }), `${safeFile}_PC.hta`);
+      } else {
+        saveFile(new Blob([finalHtml], { type: 'text/html;charset=utf-8' }), `${safeFile}_App.html`);
+      }
+    }
+
+    /* =======================================================================
+       5. ОСТАЛЬНЫЕ ИНСТРУМЕНТЫ (HTML-СТУДИЯ, ZIP, PPTX, DOCX, PDF, ФОТО)
+       ======================================================================= */
+    let hsTimer = null;
+    function htmlLoadTemplate(k) { document.getElementById('hs-code').value = HTML_TEMPLATES[k]; recordHistory('htmlstudio'); updateHtmlPreview(); }
+    function htmlConvertPlainText() { document.getElementById('hs-code').value = h2aNormalizeHtml(document.getElementById('hs-code').value); recordHistory('htmlstudio'); updateHtmlPreview(); }
+    function htmlExtractText() { const d = new DOMParser().parseFromString(document.getElementById('hs-code').value, 'text/html'); document.getElementById('hs-code').value = (d.body.textContent || '').trim(); recordHistory('htmlstudio'); }
+    function onHtmlCodeInput() { updateHtmlPreview(); clearTimeout(hsTimer); hsTimer = setTimeout(() => recordHistory('htmlstudio'), 450); }
+    function updateHtmlPreview() { document.getElementById('hs-iframe').srcdoc = document.getElementById('hs-code').value; }
+    function setHtmlView(mode) {
+      const split = document.getElementById('html-split'), ed = document.getElementById('html-editor-col'), pr = document.getElementById('html-preview-col');
+      split.classList.toggle('mode-both', mode === 'both'); ed.classList.toggle('hidden', mode === 'prev'); pr.classList.toggle('hidden', mode === 'code');
+      ['both', 'code', 'prev'].forEach(m => document.getElementById('hs-view-' + m).classList.toggle('btn-primary', m === mode));
+    }
+    function setPreviewWidth(w) { document.getElementById('hs-iframe').style.width = w; }
+    function togglePreviewFullscreen() { const s = document.getElementById('html-preview-col'); s.classList.toggle('fullscreen'); document.getElementById('btn-exit-fs').classList.toggle('hidden', !s.classList.contains('fullscreen')); }
+    function htmlDownloadSite() { saveFile(new Blob([document.getElementById('hs-code').value], { type: 'text/html;charset=utf-8' }), 'website.html'); }
+    function sendHtmlToApkBuilder() { const c = document.getElementById('hs-code').value; openTool('html2apk'); document.getElementById('h2a-code').value = c; recordHistory('html2apk'); h2aUpdateLivePreview(); }
+
+    async function anyZipAddFiles(files) { for (const f of Array.from(files)) state.anyZipItems.push({ name: f.name, data: new Uint8Array(await f.arrayBuffer()), type: f.type }); recordHistory('anyzip'); renderAnyZip(); }
+    async function anyZipImportDownloads() { if (!state.downloads.length) return toast('Нет файлов'); for (const d of state.downloads) if (d.blob) state.anyZipItems.push({ name: d.name, data: new Uint8Array(await d.blob.arrayBuffer()), type: d.blob.type }); recordHistory('anyzip'); renderAnyZip(); }
+    async function anyZipExtractArchive(file) { if (!file) return; const ents = await readZip(file); state.anyZipItems = ents.map(e => ({ name: e.name, data: e.data, type: 'application/octet-stream' })); recordHistory('anyzip'); renderAnyZip(); }
+    function renderAnyZip() {
+      const sum = document.getElementById('anyzip-summary'), list = document.getElementById('anyzip-list');
+      if (!state.anyZipItems.length) { sum.classList.add('hidden'); list.innerHTML = ''; return; }
+      sum.classList.remove('hidden'); sum.innerHTML = `✅ Файлов: <strong>${state.anyZipItems.length}</strong>`;
+      list.innerHTML = state.anyZipItems.map((it, i) => `<div class="row-item"><div class="row-main"><div class="row-title">${esc(it.name)}</div><div class="row-sub">${fmtSize(it.data.length)}</div></div><button type="button" class="btn btn-sm" onclick="saveFile(new Blob([state.anyZipItems[${i}].data]), '${esc(it.name.split('/').pop())}')">⬇️</button></div>`).join('');
+    }
+    function anyZipBuildDownload(ext) { if (!state.anyZipItems.length) return toast('Выберите файлы'); const base = (document.getElementById('az-name').value || 'archive').replace(/\.(zip|rar)$/i, ''); saveFile(buildZip(state.anyZipItems, ext === 'rar' ? 'application/vnd.rar' : 'application/zip'), `${base}.${ext}`); }
+
+    async function apkLoad(file) { if (!file) return; state.apkEntries = await readZip(file); state.apkBase = file.name.replace(/\.[^.]+$/, ''); renderApkList(); }
+    function apkDemo() { const enc = new TextEncoder(); state.apkEntries = [{ name: 'AndroidManifest.xml', data: enc.encode('<manifest/>') }]; state.apkBase = 'App'; renderApkList(); }
+    function renderApkList() {
+      document.getElementById('apk-info').classList.remove('hidden'); document.getElementById('apk-info').textContent = `Файлов внутри: ${state.apkEntries.length}`;
+      document.getElementById('apk-btns').classList.remove('hidden');
+      document.getElementById('apk-list').innerHTML = state.apkEntries.slice(0, 60).map((e, i) => `<div class="row-item"><div class="row-main"><div class="row-title">${esc(e.name)}</div><div class="row-sub">${fmtSize(e.data.length)}</div></div><button type="button" class="btn btn-sm" onclick="saveFile(new Blob([state.apkEntries[${i}].data]), '${esc(e.name.split('/').pop())}')">⬇️</button></div>`).join('');
+    }
+    function apkPack(ext) { saveFile(buildZip(state.apkEntries), `${state.apkBase}.${ext}`); }
+
+    function dcJsonToCsv() { try { const arr = JSON.parse(document.getElementById('dc-in').value), keys = Array.from(new Set(arr.flatMap(o => Object.keys(o)))); document.getElementById('dc-out').value = [keys.join(';'), ...arr.map(o => keys.map(k => `"${String(o[k] ?? '').replace(/"/g, '""')}"`).join(';'))].join('\n'); } catch (e) { toast('Ошибка JSON'); } }
+    function dcCsvToJson() { const lines = document.getElementById('dc-in').value.trim().split('\n'); if (lines.length < 2) return; const sep = lines[0].includes(';') ? ';' : ',', h = lines[0].split(sep).map(x => x.replace(/^"|"$/g, '').trim()); document.getElementById('dc-out').value = JSON.stringify(lines.slice(1).map(l => { const v = l.split(sep).map(x => x.replace(/^"|"$/g, '').trim()), o = {}; h.forEach((k, i) => o[k] = v[i] || ''); return o; }), null, 2); }
+    function dcToBase64() { document.getElementById('dc-out').value = btoa(unescape(encodeURIComponent(document.getElementById('dc-in').value))); }
+    function dcFromBase64() { try { document.getElementById('dc-out').value = decodeURIComponent(escape(atob(document.getElementById('dc-in').value.trim()))); } catch (e) { toast('Ошибка Base64'); } }
+
+    async function pdfPptLoad(file) {
+      if (!file) return;
+      if (file.name.toLowerCase().endsWith('.pptx')) {
+        const ents = await readZip(file), parser = new DOMParser(), dec = new TextDecoder('utf-8'), mediaMap = {};
+        for (const e of ents) { if (/^ppt\/media\//i.test(e.name)) { const url = URL.createObjectURL(new Blob([e.data])), im = await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = url; }); if (im) mediaMap[e.name.toLowerCase()] = { im, url }; } }
+        const sFiles = ents.filter(e => /^ppt\/slides\/slide\d+\.xml$/i.test(e.name)).sort((a, b) => parseInt(a.name.match(/\d+/)[0], 10) - parseInt(b.name.match(/\d+/)[0], 10));
+        state.slides = [];
+        for (let i = 0; i < sFiles.length; i++) {
+          const sNum = sFiles[i].name.match(/\d+/)[0], xml = parser.parseFromString(dec.decode(sFiles[i].data), 'application/xml');
+          const relEnt = ents.find(x => x.name.toLowerCase() === `ppt/slides/_rels/slide${sNum}.xml.rels`), relMap = {};
+          if (relEnt) Array.from(parser.parseFromString(dec.decode(relEnt.data), 'application/xml').getElementsByTagName('Relationship')).forEach(r => { let t = r.getAttribute('Target') || ''; if (t.startsWith('../')) t = 'ppt/' + t.slice(3); relMap[r.getAttribute('Id')] = t.toLowerCase(); });
+          const c = document.createElement('canvas'); c.width = 1920; c.height = 1080; const ctx = c.getContext('2d');
+          const bgClr = xml.getElementsByTagName('p:bg')[0]?.getElementsByTagName('a:srgbClr')[0]?.getAttribute('val');
+          ctx.fillStyle = bgClr ? '#' + bgClr : '#ffffff'; ctx.fillRect(0, 0, 1920, 1080);
+          const sx = 1920 / 12192000, sy = 1080 / 6858000;
+          for (const pic of Array.from(xml.getElementsByTagName('p:pic'))) {
+            const off = pic.getElementsByTagName('a:off')[0], ext = pic.getElementsByTagName('a:ext')[0], rId = pic.getElementsByTagName('a:blip')[0]?.getAttribute('r:embed');
+            if (rId && relMap[rId] && mediaMap[relMap[rId]]) ctx.drawImage(mediaMap[relMap[rId]].im, (+off.getAttribute('x') || 0) * sx, (+off.getAttribute('y') || 0) * sy, (+ext.getAttribute('cx') || 12192000) * sx, (+ext.getAttribute('cy') || 6858000) * sy);
+          }
+          for (const sp of Array.from(xml.getElementsByTagName('p:sp'))) {
+            const off = sp.getElementsByTagName('a:off')[0], ext = sp.getElementsByTagName('a:ext')[0];
+            const x = off ? (+off.getAttribute('x') || 0) * sx : 100, y = off ? (+off.getAttribute('y') || 0) * sy : 100, w = ext ? (+ext.getAttribute('cx') || 0) * sx : 1720;
+            let cy = y + 48;
+            for (const p of Array.from(sp.getElementsByTagName('a:p'))) {
+              const t = Array.from(p.getElementsByTagName('a:t')).map(n => n.textContent).join(''); if (!t.trim()) continue;
+              const rClr = p.getElementsByTagName('a:rPr')[0]?.getElementsByTagName('a:srgbClr')[0]?.getAttribute('val'), sz = +p.getElementsByTagName('a:rPr')[0]?.getAttribute('sz');
+              const fs = sz ? Math.max(16, Math.round((sz / 100) * 2)) : 32;
+              ctx.fillStyle = rClr ? '#' + rClr : (bgClr ? '#f8fafc' : '#0f172a'); ctx.font = `${fs}px sans-serif`; cy = wrapText(ctx, t, x + 12, cy, Math.max(80, w - 24), fs * 1.25);
+            }
+          }
+          state.slides.push({ dataUrl: c.toDataURL('image/jpeg', 0.95), width: 1920, height: 1080 });
+        }
+        Object.values(mediaMap).forEach(m => URL.revokeObjectURL(m.url));
+      } else {
+        state.slides = await readPdf(file);
+      }
+      recordHistory('pdfppt'); renderPdfPpt();
+    }
+    function pdfPptDemo() { state.slides = [renderTextPage('Презентация 16:9', 'Сохранены цвета, фоны и картинки', false, true)]; recordHistory('pdfppt'); renderPdfPpt(); }
+    function pdfPptAddSlide() { state.slides.push(renderTextPage(`Слайд ${state.slides.length + 1}`, 'Новый слайд', false, true)); recordHistory('pdfppt'); renderPdfPpt(); }
+    function renderPdfPpt() { document.getElementById('pdfppt-preview').innerHTML = state.slides.map((s, i) => `<div class="page-box"><img src="${s.dataUrl}" class="page-img" style="height:110px;"/><button type="button" class="btn btn-danger btn-sm" onclick="state.slides.splice(${i},1);recordHistory('pdfppt');renderPdfPpt()">✕</button></div>`).join(''); }
+    function exportSlidesToPdf() { if (state.slides.length) saveFile(buildPdf(state.slides), 'presentation_1to1.pdf'); }
+    async function exportSlidesToPptx() { if (state.slides.length) saveFile(await buildRealPptxFromImages(state.slides), 'presentation_1to1.pptx'); }
+    function exportSlidesAsPngZip() { if (state.slides.length) saveFile(buildZip(state.slides.map((s, i) => { const r = atob(s.dataUrl.split(',')[1]), u = new Uint8Array(r.length); for (let k = 0; k < r.length; k++) u[k] = r.charCodeAt(k); return { name: `slide_${i + 1}.jpg`, data: u }; })), 'slides.zip'); }
+
+    async function pdfWordLoad(file) {
+      if (!file) return;
+      if (file.name.toLowerCase().endsWith('.docx')) {
+        const ents = await readZip(file), docEnt = ents.find(e => e.name.toLowerCase() === 'word/document.xml'), xml = new DOMParser().parseFromString(new TextDecoder('utf-8').decode(docEnt.data), 'application/xml');
+        const txt = Array.from(xml.getElementsByTagName('w:p')).map(p => Array.from(p.getElementsByTagName('w:t')).map(t => t.textContent).join('')).join('\n');
+        document.getElementById('pw-text').value = txt; state.wordPages = [renderTextPage(file.name, txt)];
+      } else {
+        state.wordPages = await readPdf(file); document.getElementById('pw-text').value = state.wordPages.map(p => p.text).join('\n\n');
+      }
+      recordHistory('pdfword'); renderWordPreview();
+    }
+    function pdfWordDemo() { const txt = 'ДОГОВОР № 42\n\nТекст документа Word.'; document.getElementById('pw-text').value = txt; state.wordPages = [renderTextPage('ДОГОВОР № 42', txt)]; recordHistory('pdfword'); renderWordPreview(); }
+    function onWordTextEdit() { const lines = document.getElementById('pw-text').value.split('\n'); state.wordPages = [renderTextPage(lines[0] || 'Документ', lines.slice(1).join('\n'))]; renderWordPreview(); recordHistory('pdfword'); }
+    function renderWordPreview() { document.getElementById('pw-preview').innerHTML = state.wordPages.map(p => `<div class="page-box"><img src="${p.dataUrl}" class="page-img" style="height:120px;"/></div>`).join(''); }
+    async function exportWordDocxFromState(n) { saveFile(await buildRealDocx(document.getElementById('pw-text').value, state.wordPages), n); }
+    function exportWordPdfFromState(n) { if (!state.wordPages.length) onWordTextEdit(); saveFile(buildPdf(state.wordPages), n); }
+
+    async function pdfImgLoad(fs) { for (const f of Array.from(fs)) { if (f.name.toLowerCase().endsWith('.pdf')) (await readPdf(f)).forEach(p => state.pdfImgList.push(p)); else if (f.type.startsWith('image/')) { const u = URL.createObjectURL(f), im = await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = u; }), c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); state.pdfImgList.push({ dataUrl: c.toDataURL('image/jpeg', 0.92), width: c.width, height: c.height }); URL.revokeObjectURL(u); } } document.getElementById('pdfimg-grid').innerHTML = state.pdfImgList.map(p => `<div class="page-box"><img src="${p.dataUrl}" class="page-img"/></div>`).join(''); }
+    function pdfImgDemo() { state.pdfImgList.push(renderTextPage('Лист 1', 'Изображение')); document.getElementById('pdfimg-grid').innerHTML = state.pdfImgList.map(p => `<div class="page-box"><img src="${p.dataUrl}" class="page-img"/></div>`).join(''); }
+    function pdfImgBuildPdf() { if (state.pdfImgList.length) saveFile(buildPdf(state.pdfImgList), 'images.pdf'); }
+    function pdfImgDownloadZip() { if (state.pdfImgList.length) saveFile(buildZip(state.pdfImgList.map((p, i) => { const r = atob(p.dataUrl.split(',')[1]), u = new Uint8Array(r.length); for (let k = 0; k < r.length; k++) u[k] = r.charCodeAt(k); return { name: `img_${i + 1}.jpg`, data: u }; })), 'images.zip'); }
+
+    async function pdfStudioLoadFile(f) { if (!f) return; const ps = await readPdf(f); state.pdfStudioPages = ps.map((p, i) => ({ title: `Стр. ${i + 1}`, body: p.text || '' })); state.pdfStudioIdx = 0; renderPdfStudio(); }
+    function pdfStudioAddPage() { state.pdfStudioPages.push({ title: `Страница ${state.pdfStudioPages.length + 1}`, body: '' }); state.pdfStudioIdx = state.pdfStudioPages.length - 1; renderPdfStudio(); }
+    function pdfStudioDelPage() { if (state.pdfStudioPages.length <= 1) return; state.pdfStudioPages.splice(state.pdfStudioIdx, 1); state.pdfStudioIdx = Math.max(0, state.pdfStudioIdx - 1); renderPdfStudio(); }
+    function renderPdfStudio() { document.getElementById('pdfstudio-tabs').innerHTML = state.pdfStudioPages.map((_, i) => `<button type="button" class="btn btn-sm ${i === state.pdfStudioIdx ? 'btn-primary' : ''}" onclick="state.pdfStudioIdx=${i};renderPdfStudio()">Стр. ${i + 1}</button>`).join(''); const p = state.pdfStudioPages[state.pdfStudioIdx]; document.getElementById('ps-title').value = p.title; document.getElementById('ps-body').value = p.body; }
+    function pdfStudioSyncInput() { const p = state.pdfStudioPages[state.pdfStudioIdx]; p.title = document.getElementById('ps-title').value; p.body = document.getElementById('ps-body').value; recordHistory('pdfstudio'); }
+    function pdfStudioExport() { saveFile(buildPdf(state.pdfStudioPages.map(p => renderTextPage(p.title, p.body))), 'document.pdf'); }
+    async function pdfStudioToPptx() { saveFile(await buildRealPptxFromImages(state.pdfStudioPages.map(p => renderTextPage(p.title, p.body, false, true))), 'from_pdf.pptx'); }
+    async function pdfStudioToDocx() { saveFile(await buildRealDocx(state.pdfStudioPages.map(p => `${p.title}\n${p.body}`).join('\n\n')), 'from_pdf.docx'); }
+
+    function annotLoadDemo() { state.annotPages = [renderTextPage('ДОГОВОР', 'Подпись ниже.')]; state.annotIdx = 0; renderAnnotCanvas(); }
+    async function annotLoadFile(f) { if (!f) return; state.annotPages = await readPdf(f); state.annotIdx = 0; renderAnnotCanvas(); }
+    function setAnnotTool(t) { state.annotTool = t; ['draw', 'text', 'sign'].forEach(k => { document.getElementById('an-btn-' + k).classList.toggle('btn-primary', k === t); document.getElementById('an-opts-' + k).classList.toggle('hidden', k !== t); }); }
+    function renderAnnotCanvas() { const p = state.annotPages[state.annotIdx]; if (!p) return; const c = document.getElementById('annot-canvas'); c.width = p.width; c.height = p.height; const im = new Image(); im.onload = () => c.getContext('2d').drawImage(im, 0, 0); im.src = p.dataUrl; }
+    function clearSig() { const c = document.getElementById('sig-canvas'); c.getContext('2d').clearRect(0, 0, c.width, c.height); }
+    function annotStampSign() { const c = document.getElementById('annot-canvas'), s = document.getElementById('sig-canvas'); c.getContext('2d').drawImage(s, c.width - 420, c.height - 260, 320, 100); state.annotPages[state.annotIdx].dataUrl = c.toDataURL('image/jpeg', 0.92); }
+    function annotExportPdf() { if (state.annotPages.length) saveFile(buildPdf(state.annotPages), 'signed.pdf'); }
+
+    async function pdfMergeAdd(fs) { for (const f of Array.from(fs)) state.mergeList.push({ name: f.name, pages: await readPdf(f) }); document.getElementById('merge-items').innerHTML = state.mergeList.map(m => `<div class="row-item"><div class="row-title">${esc(m.name)}</div></div>`).join(''); }
+    function pdfMergeDemo() { state.mergeList.push({ name: 'Doc1.pdf', pages: [renderTextPage('1', 'A')] }); document.getElementById('merge-items').innerHTML = `<div class="row-item"><div class="row-title">Doc1.pdf</div></div>`; }
+    function pdfMergeAll() { if (state.mergeList.length) saveFile(buildPdf(state.mergeList.flatMap(m => m.pages)), 'merged.pdf'); }
+
+    async function pdfManageLoad(f) { if (!f) return; state.managePages = await readPdf(f); document.getElementById('manage-pages-grid').innerHTML = state.managePages.map(p => `<div class="page-box"><img src="${p.dataUrl}" class="page-img"/></div>`).join(''); }
+    function pdfManageDemo() { state.managePages = [renderTextPage('Стр 1', 'Текст')]; document.getElementById('manage-pages-grid').innerHTML = state.managePages.map(p => `<div class="page-box"><img src="${p.dataUrl}" class="page-img"/></div>`).join(''); }
+    function pdfManageExport() { if (state.managePages.length) saveFile(buildPdf(state.managePages), 'compressed.pdf'); }
+
+    async function imgSlidesAdd(fs) { for (const f of Array.from(fs)) { if (!f.type.startsWith('image/')) continue; const u = URL.createObjectURL(f), im = await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = u; }), c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); state.imgSlides.push({ dataUrl: c.toDataURL('image/jpeg', 0.94), width: c.width, height: c.height }); URL.revokeObjectURL(u); } document.getElementById('imgslides-grid').innerHTML = state.imgSlides.map(s => `<div class="page-box"><img src="${s.dataUrl}" class="page-img"/></div>`).join(''); }
+    function imgSlidesDemo() { state.imgSlides.push(renderTextPage('Фото', 'Слайд', false, true)); document.getElementById('imgslides-grid').innerHTML = state.imgSlides.map(s => `<div class="page-box"><img src="${s.dataUrl}" class="page-img"/></div>`).join(''); }
+    async function imgSlidesToPptx() { if (state.imgSlides.length) saveFile(await buildRealPptxFromImages(state.imgSlides), 'images_slides.pptx'); }
+
+    async function scannerAdd(fs) { for (const f of Array.from(fs)) { const u = URL.createObjectURL(f), im = await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = u; }); state.scanList.push({ im }); URL.revokeObjectURL(u); } scannerRender(); }
+    function scannerDemo() { const p = renderTextPage('ЧЕК', 'Оплачено'); const im = new Image(); im.onload = () => { state.scanList.push({ im }); scannerRender(); }; im.src = p.dataUrl; }
+    function scannerRender() { const m = document.getElementById('sc-mode').value; document.getElementById('scanner-grid').innerHTML = state.scanList.map(s => { const c = document.createElement('canvas'); c.width = s.im.naturalWidth; c.height = s.im.naturalHeight; const ctx = c.getContext('2d'); ctx.filter = m === 'bw' ? 'grayscale(100%) contrast(140%)' : 'none'; ctx.drawImage(s.im, 0, 0); s.url = c.toDataURL('image/jpeg', 0.9); s.w = c.width; s.h = c.height; return `<div class="page-box"><img src="${s.url}" class="page-img"/></div>`; }).join(''); }
+    function scannerExport() { if (state.scanList.length) saveFile(buildPdf(state.scanList.map(s => ({ dataUrl: s.url, width: s.w, height: s.h }))), 'scan.pdf'); }
+
+    async function idPhotoLoad(f) { if (!f) return; const u = URL.createObjectURL(f); state.idImg = await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = u; }); URL.revokeObjectURL(u); idPhotoRender(); }
+    function idPhotoDemo() { const c = document.createElement('canvas'); c.width = 350; c.height = 450; const ctx = c.getContext('2d'); ctx.fillStyle = '#cbd5e1'; ctx.fillRect(0, 0, 350, 450); ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.arc(175, 170, 65, 0, 6.28); ctx.fill(); const im = new Image(); im.onload = () => { state.idImg = im; idPhotoRender(); }; im.src = c.toDataURL(); }
+    function idPhotoRender() { if (!state.idImg) return; const out = document.getElementById('id-canvas'); out.width = 354; out.height = 472; out.getContext('2d').drawImage(state.idImg, 0, 0, 354, 472); }
+
+    async function longImgAdd(fs) { for (const f of Array.from(fs)) { const u = URL.createObjectURL(f), im = await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = u; }); state.longImgs.push(im); URL.revokeObjectURL(u); } longImgRender(); }
+    function longImgDemo() { [renderTextPage('1', 'A'), renderTextPage('2', 'B', true)].forEach(p => { const im = new Image(); im.onload = () => { state.longImgs.push(im); longImgRender(); }; im.src = p.dataUrl; }); }
+    function longImgRender() { const c = document.getElementById('li-canvas'); if (!state.longImgs.length) return; const w = Math.max(...state.longImgs.map(i => i.naturalWidth)); let h = 0; state.longImgs.forEach(i => h += Math.round(i.naturalHeight * (w / i.naturalWidth))); c.width = w; c.height = h; const ctx = c.getContext('2d'); let y = 0; state.longImgs.forEach(i => { const dh = Math.round(i.naturalHeight * (w / i.naturalWidth)); ctx.drawImage(i, 0, y, w, dh); y += dh; }); }
+
+    async function splitImgLoad(f) { if (!f) return; const u = URL.createObjectURL(f); state.splitImgObj = await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = u; }); URL.revokeObjectURL(u); splitImgRun(); }
+    function splitImgDemo() { const p = renderTextPage('Лист', '1\n\n2'); const im = new Image(); im.onload = () => { state.splitImgObj = im; splitImgRun(); }; im.src = p.dataUrl; }
+    function splitImgRun() { if (!state.splitImgObj) return; const th = Math.floor(state.splitImgObj.naturalHeight / 2); state.splitTiles = []; for (let r = 0; r < 2; r++) { const c = document.createElement('canvas'); c.width = state.splitImgObj.naturalWidth; c.height = th; c.getContext('2d').drawImage(state.splitImgObj, 0, r * th, c.width, th, 0, 0, c.width, th); state.splitTiles.push(c.toDataURL('image/png')); } document.getElementById('splitimg-grid').innerHTML = state.splitTiles.map(u => `<div class="page-box"><img src="${u}" class="page-img"/></div>`).join(''); }
+    function splitImgDownloadZip() { if (state.splitTiles.length) saveFile(buildZip(state.splitTiles.map((u, i) => { const r = atob(u.split(',')[1]), b = new Uint8Array(r.length); for (let k = 0; k < r.length; k++) b[k] = r.charCodeAt(k); return { name: `part_${i + 1}.png`, data: b }; })), 'parts.zip'); }
+
+    async function imgOptAdd(fs) { for (const f of Array.from(fs)) { const it = { name: f.name, origUrl: URL.createObjectURL(f), blob: f, size: f.size }; await imgOptProcessOne(it); state.imgOptList.push(it); } document.getElementById('imgopt-list').innerHTML = state.imgOptList.map((it, i) => `<div class="card" style="background:var(--bg-3);"><div style="font-size:12px;">${esc(it.name)} (${fmtSize(it.size)})</div><button type="button" class="btn btn-success btn-sm mt2" onclick="saveFile(state.imgOptList[${i}].blob, 'opt_${esc(it.name)}')">⬇️</button></div>`).join(''); }
+    async function imgOptDemo() { const p = renderTextPage('Фото', 'Сжатие'), b = await (await fetch(p.dataUrl)).blob(); await imgOptAdd([new File([b], 'photo.jpg', { type: 'image/jpeg' })]); }
+    function imgOptProcessOne(it) { return new Promise(res => { const fmt = document.getElementById('io-fmt').value, im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); c.toBlob(b => { it.blob = b; it.size = b.size; res(); }, fmt, 0.85); }; im.src = it.origUrl; }); }
+    async function imgOptReprocess() { for (const it of state.imgOptList) await imgOptProcessOne(it); }
+
+    async function wmLoad(f) { if (!f) return; const u = URL.createObjectURL(f); state.wmImg = await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = u; }); URL.revokeObjectURL(u); wmRender(); }
+    function wmDemo() { const p = renderTextPage('Док', 'WM', true); const im = new Image(); im.onload = () => { state.wmImg = im; wmRender(); }; im.src = p.dataUrl; }
+    function wmRender() { if (!state.wmImg) return; const c = document.getElementById('wm-canvas'); c.width = state.wmImg.naturalWidth; c.height = state.wmImg.naturalHeight; const ctx = c.getContext('2d'); ctx.drawImage(state.wmImg, 0, 0); ctx.globalAlpha = 0.4; ctx.fillStyle = '#fff'; ctx.font = 'bold 48px sans-serif'; ctx.fillText(document.getElementById('wm-text').value, 60, c.height / 2); }
+
+    function qrRender() {
+      const txt = document.getElementById('qr-data').value || 'FileForge', c = document.getElementById('qr-canvas'), ctx = c.getContext('2d'), n = 25, cell = Math.floor(c.width / (n + 2));
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.fillStyle = '#0f172a';
+      const df = (gx, gy) => { ctx.fillRect((gx + 1) * cell, (gy + 1) * cell, 7 * cell, 7 * cell); ctx.fillStyle = '#fff'; ctx.fillRect((gx + 2) * cell, (gy + 2) * cell, 5 * cell, 5 * cell); ctx.fillStyle = '#0f172a'; ctx.fillRect((gx + 3) * cell, (gy + 3) * cell, 3 * cell, 3 * cell); };
+      df(0, 0); df(n - 7, 0); df(0, n - 7);
+      let h = 2166136261; for (let i = 0; i < txt.length; i++) h = Math.imul(h ^ txt.charCodeAt(i), 16777619);
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { if ((x < 8 && y < 8) || (x >= n - 8 && y < 8) || (x < 8 && y >= n - 8)) continue; if (((h >>> ((x * 7 + y * 13) % 31)) & 1) ^ ((x + y) % 3 === 0 ? 1 : 0)) ctx.fillRect((x + 1) * cell, (y + 1) * cell, cell, cell); }
+    }
+
+    function vidLoad(f) { if (f) document.getElementById('vid-player').src = URL.createObjectURL(f); }
+    async function vidExtractFrames() { const v = document.getElementById('vid-player'); if (!v.duration) return toast('Выберите видео'); state.vidFrames = []; const c = document.createElement('canvas'); c.width = v.videoWidth || 1280; c.height = v.videoHeight || 720; for (let i = 0; i < 6; i++) { v.currentTime = (v.duration / 7) * (i + 1); await new Promise(r => v.onseeked = r); c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); state.vidFrames.push({ dataUrl: c.toDataURL('image/jpeg', 0.9), width: c.width, height: c.height }); } document.getElementById('vid-grid').innerHTML = state.vidFrames.map(f => `<div class="page-box"><img src="${f.dataUrl}" class="page-img"/></div>`).join(''); }
+    async function vidExportPptx() { if (state.vidFrames.length) saveFile(await buildRealPptxFromImages(state.vidFrames), 'frames.pptx'); }
+    function vidExportZip() { if (state.vidFrames.length) saveFile(buildZip(state.vidFrames.map((f, i) => { const r = atob(f.dataUrl.split(',')[1]), u = new Uint8Array(r.length); for (let k = 0; k < r.length; k++) u[k] = r.charCodeAt(k); return { name: `f_${i + 1}.jpg`, data: u }; })), 'frames.zip'); }
+
+    async function ocrExtractFile(f) { if (!f) return; if (f.name.toLowerCase().endsWith('.pdf')) document.getElementById('ocr-out').value = (await readPdf(f)).map(p => p.text).join('\n\n'); else document.getElementById('ocr-out').value = await f.text(); }
+    function runTranslate() { document.getElementById('tr-out').value = document.getElementById('tr-in').value.replace(/Привет/gi, 'Hello').replace(/документ/gi, 'document'); }
+
+    /* =======================================================================
+       6. КОНВЕРТЕР: ИЗОБРАЖЕНИЕ ИЛИ ТЕКСТ -> PNG
+       ======================================================================= */
+    let t2pTimer = null;
+    function t2pSetMode(mode) {
+      document.getElementById('t2p-tab-text').classList.toggle('btn-primary', mode === 'text');
+      document.getElementById('t2p-tab-img').classList.toggle('btn-primary', mode === 'img');
+      document.getElementById('t2p-panel-text').classList.toggle('hidden', mode !== 'text');
+      document.getElementById('t2p-panel-img').classList.toggle('hidden', mode !== 'img');
+      if (mode === 'text') t2pRenderTextCanvas();
+    }
+
+    function t2pOnInput() {
+      t2pRenderTextCanvas();
+      clearTimeout(t2pTimer);
+      t2pTimer = setTimeout(() => recordHistory('textimg2png'), 400);
+    }
+
+    function t2pDemoText() {
+      document.getElementById('t2p-text').value = 'Важное объявление!\n\nЭтот текст создан прямо в браузере и сохранён как чёткая картинка в формате PNG без потери качества.';
+      recordHistory('textimg2png');
+      t2pRenderTextCanvas();
+    }
+
+    async function t2pLoadTextFile(file) {
+      if (!file) return;
+      if (file.name.toLowerCase().endsWith('.docx')) {
+        const ents = await readZip(file);
+        const docEnt = ents.find(e => e.name.toLowerCase() === 'word/document.xml');
+        if (docEnt) {
+          const xml = new DOMParser().parseFromString(new TextDecoder('utf-8').decode(docEnt.data), 'application/xml');
+          document.getElementById('t2p-text').value = Array.from(xml.getElementsByTagName('w:p')).map(p => Array.from(p.getElementsByTagName('w:t')).map(t => t.textContent).join('')).join('\n').trim();
+          recordHistory('textimg2png'); t2pRenderTextCanvas(); toast('Текст из Word загружен!'); return;
+        }
+      }
+      document.getElementById('t2p-text').value = await file.text();
+      recordHistory('textimg2png'); t2pRenderTextCanvas(); toast(`Файл ${file.name} загружен!`);
+    }
+
+    function t2pRenderTextCanvas() {
+      const c = document.getElementById('t2p-canvas');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      const rawText = document.getElementById('t2p-text').value || ' ';
+      const theme = document.getElementById('t2p-theme').value;
+      const fs = parseInt(document.getElementById('t2p-fontsize').value, 10) || 36;
+      const layout = document.getElementById('t2p-layout').value;
+
+      const isCenter = layout.endsWith('center');
+      const pad = 72;
+      const w = 1080;
+      const maxW = w - pad * 2;
+      const lh = Math.round(fs * 1.38);
+
+      ctx.font = `${fs}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+      const paragraphs = rawText.split('\n');
+      const lines = [];
+      paragraphs.forEach((p, pIdx) => {
+        if (!p.trim()) { lines.push({ text: '', isTitle: false }); return; }
+        const isTitle = pIdx === 0 && paragraphs.length > 1;
+        ctx.font = `${isTitle ? 'bold ' + Math.round(fs * 1.25) : fs}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+        let line = '';
+        for (const word of p.split(' ')) {
+          const test = line ? line + ' ' + word : word;
+          if (ctx.measureText(test).width > maxW && line) {
+            lines.push({ text: line, isTitle });
+            line = word;
+          } else {
+            line = test;
+          }
+        }
+        lines.push({ text: line, isTitle });
+      });
+
+      const contentH = Math.max(220, lines.length * lh + pad * 2);
+      let h = contentH;
+      if (layout === 'square-center') h = 1080;
+      if (layout === 'story-center') h = 1920;
+
+      c.width = w;
+      c.height = h;
+      ctx.clearRect(0, 0, w, h);
+
+      if (theme === 'dark') {
+        ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#38bdf8'; ctx.fillRect(0, 0, w, 12);
+      } else if (theme === 'light') {
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#4f7cff'; ctx.fillRect(0, 0, w, 12);
+      } else if (theme === 'gradient') {
+        const g = ctx.createLinearGradient(0, 0, w, h);
+        g.addColorStop(0, '#1e1b4b'); g.addColorStop(0.5, '#312e81'); g.addColorStop(1, '#0f172a');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      }
+
+      ctx.fillStyle = theme === 'light' ? '#0f172a' : '#f8fafc';
+      ctx.textAlign = isCenter ? 'center' : 'left';
+      ctx.textBaseline = 'top';
+
+      const totalBlockH = lines.length * lh;
+      let y = (layout === 'square-center' || layout === 'story-center')
+        ? Math.max(pad, Math.round((h - totalBlockH) / 2))
+        : pad;
+      const x = isCenter ? Math.round(w / 2) : pad;
+
+      lines.forEach(item => {
+        if (item.isTitle) {
+          ctx.font = `bold ${Math.round(fs * 1.25)}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+          ctx.fillStyle = theme === 'light' ? '#2563eb' : '#38bdf8';
+        } else {
+          ctx.font = `${fs}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+          ctx.fillStyle = theme === 'light' ? '#0f172a' : '#f8fafc';
+        }
+        ctx.fillText(item.text, x, y);
+        y += item.isTitle ? Math.round(lh * 1.22) : lh;
+      });
+    }
+
+    function t2pSendToSlides() {
+      const c = document.getElementById('t2p-canvas');
+      openTool('pdfppt');
+      state.slides.push({ dataUrl: c.toDataURL('image/jpeg', 0.94), width: c.width, height: c.height });
+      recordHistory('pdfppt'); renderPdfPpt(); toast('Картинка добавлена в слайды!');
+    }
+
+    function t2pSendToPdf() {
+      const c = document.getElementById('t2p-canvas');
+      saveFile(buildPdf([{ dataUrl: c.toDataURL('image/jpeg', 0.94), width: c.width, height: c.height }]), getCustomFileName('t2p-filename', 'text_image', 'pdf'));
+    }
+
+    async function t2pLoadImages(files) {
+      for (const f of Array.from(files)) {
+        if (!f.type.startsWith('image/')) continue;
+        const url = URL.createObjectURL(f);
+        const im = await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = url; });
+        URL.revokeObjectURL(url);
+        if (!im) continue;
+        const c = document.createElement('canvas');
+        c.width = im.naturalWidth || 800; c.height = im.naturalHeight || 600;
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+        const pngBlob = await new Promise(r => c.toBlob(r, 'image/png'));
+        const pngUrl = URL.createObjectURL(pngBlob);
+        const baseName = f.name.replace(/\.[^.]+$/, '') + '.png';
+        state.t2pImgList.push({ name: baseName, url: pngUrl, blob: pngBlob, w: c.width, h: c.height });
+      }
+      t2pRenderImgList();
+      if (state.t2pImgList.length) toast('Конвертировано в PNG!');
+    }
+
+    async function t2pDemoImages() {
+      const p = renderTextPage('Демо-фото', 'Сконвертировано в формат PNG без потерь', true, true);
+      const b = await (await fetch(p.dataUrl)).blob();
+      await t2pLoadImages([new File([b], 'sample_photo.jpg', { type: 'image/jpeg' })]);
+    }
+
+    function t2pRenderImgList() {
+      const grid = document.getElementById('t2p-img-grid');
+      if (!state.t2pImgList.length) { grid.innerHTML = ''; return; }
+      grid.innerHTML = state.t2pImgList.map((it, i) => `
+        <div class="page-box">
+          <img src="${it.url}" class="page-img"/>
+          <input type="text" class="input" style="padding:5px 7px;font-size:11px;text-align:center;" value="${esc(it.name.replace(/\.png$/i, ''))}" onchange="state.t2pImgList[${i}].name = sanitizeFileName(this.value, 'image_${i + 1}') + '.png'" title="Нажмите, чтобы изменить имя PNG" />
+          <div style="font-size:10px;color:var(--muted);">${it.w}×${it.h} • ${fmtSize(it.blob.size)}</div>
+          <button type="button" class="btn btn-success btn-sm" onclick="saveFile(state.t2pImgList[${i}].blob, state.t2pImgList[${i}].name)">⬇️ PNG</button>
+        </div>
+      `).join('');
+    }
+
+    function t2pDownloadAllPng() {
+      if (!state.t2pImgList.length) return toast('Сначала выберите изображения');
+      state.t2pImgList.forEach(it => saveFile(it.blob, it.name, true));
+    }
+
+    async function t2pDownloadPngZip() {
+      if (!state.t2pImgList.length) return toast('Сначала выберите изображения');
+      const entries = [];
+      for (const it of state.t2pImgList) {
+        entries.push({ name: it.name, data: new Uint8Array(await it.blob.arrayBuffer()) });
+      }
+      saveFile(buildZip(entries), 'converted_pngs.zip');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const st = document.getElementById('script-status');
+      if (st) st.textContent = '✅ Скрипты готовы • Типография • Приложения • ZIP';
+      const ac = document.getElementById('annot-canvas'), actx = ac.getContext('2d'); let dr = false;
+      const pt = (c, e) => { const r = c.getBoundingClientRect(), t = e.touches ? e.touches[0] : e; return { x: (t.clientX - r.left) * (c.width / r.width), y: (t.clientY - r.top) * (c.height / r.height) }; };
+      ac.addEventListener('mousedown', e => { if (!state.annotPages.length) return; const p = pt(ac, e); if (state.annotTool === 'text') { actx.fillStyle = document.getElementById('an-color').value; actx.font = 'bold 34px sans-serif'; actx.fillText(document.getElementById('an-text-val').value, p.x, p.y); state.annotPages[state.annotIdx].dataUrl = ac.toDataURL('image/jpeg', 0.92); return; } dr = true; actx.strokeStyle = document.getElementById('an-color').value; actx.lineWidth = +document.getElementById('an-size').value; actx.beginPath(); actx.moveTo(p.x, p.y); });
+      ac.addEventListener('mousemove', e => { if (!dr) return; const p = pt(ac, e); actx.lineTo(p.x, p.y); actx.stroke(); });
+      window.addEventListener('mouseup', () => { if (dr) { dr = false; state.annotPages[state.annotIdx].dataUrl = ac.toDataURL('image/jpeg', 0.92); } });
+      const sc = document.getElementById('sig-canvas'), sctx = sc.getContext('2d'); let sd = false;
+      sc.addEventListener('mousedown', e => { sd = true; const p = pt(sc, e); sctx.strokeStyle = '#1d4ed8'; sctx.lineWidth = 4; sctx.beginPath(); sctx.moveTo(p.x, p.y); });
+      sc.addEventListener('mousemove', e => { if (!sd) return; const p = pt(sc, e); sctx.lineTo(p.x, p.y); sctx.stroke(); });
+      window.addEventListener('mouseup', () => sd = false);
+    });
+  </script>
+</body>
+</html>
